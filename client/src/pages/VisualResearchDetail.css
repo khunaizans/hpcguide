@@ -37,3 +37,27 @@
 }
 .poster-oral-page.hpc-route-08[dir="ltr"] .hpc-pathways-back { direction: ltr; }
 .poster-oral-page.hpc-route-08[dir="ltr"] .poster-oral-registration :is(.research-cta__icon, .research-cta__button) { align-self: flex-start; }
+/* HPC - Visual Research Dynamic Timeline */
+
+@media (min-width: 761px) {
+
+  .poster-oral-page.hpc-route-07 .research-timeline {
+    display: grid !important;
+    grid-template-columns: none !important;
+    grid-template-rows: auto !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: minmax(0, 1fr) !important;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .poster-oral-page.hpc-route-07
+  .research-timeline > .research-timeline__event {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    grid-column: auto !important;
+    grid-row: 1 !important;
+  }
+
+}

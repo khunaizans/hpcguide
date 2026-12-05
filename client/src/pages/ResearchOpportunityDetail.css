@@ -1172,6 +1172,10 @@
   .research-timeline__event:nth-child(7).is-visible {
     transition-delay: 0.72s;
   }
+  .research-opportunity-detail
+.research-timeline__event:nth-child(8).is-visible {
+  transition-delay: 0.84s;
+}
 }
 
 /* Mobile: reveal each event as it enters */
@@ -1245,8 +1249,32 @@
   }
 }
 
+/* HPC - Research Opportunities Dynamic Timeline */
+
+@media (min-width: 761px) {
+
+  .research-opportunity-detail .research-timeline {
+    display: grid !important;
+    grid-template-columns: none !important;
+    grid-template-rows: auto !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .research-opportunity-detail
+  .research-timeline > .research-timeline__event {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    grid-column: auto !important;
+    grid-row: 1 !important;
+  }
+
+}
 /* HPC - Center Last Research Requirement */
-/* Desktop Only */
 
 @media (min-width: 761px) {
   .research-opportunity-detail
@@ -1254,29 +1282,8 @@
   > li:last-child:nth-child(odd) {
     grid-column: 1 / -1 !important;
     width: calc(50% - 7px) !important;
+    max-width: calc(50% - 7px) !important;
     justify-self: center !important;
-    margin: 0 !important;
+    margin-inline: auto !important;
   }
 }
-
-/* English-only text direction; retain the track's existing geometry and effects. */
-.research-opportunity-detail[dir="ltr"] .research-intro__copy,
-.research-opportunity-detail[dir="ltr"] .research-requirements__list,
-.research-opportunity-detail[dir="ltr"] .research-timeline,
-.research-opportunity-detail[dir="ltr"] .research-cta {
-  direction: ltr;
-}
-.research-opportunity-detail[dir="ltr"] .research-intro__copy :is(h1, p),
-.research-opportunity-detail[dir="ltr"] .research-requirements__list li p,
-.research-opportunity-detail[dir="ltr"] .research-cta :is(h2, p),
-.research-opportunity-detail[dir="ltr"] .research-timeline__copy {
-  direction: ltr;
-  text-align: left !important;
-  overflow-wrap: anywhere;
-}
-.research-opportunity-detail[dir="ltr"] .research-intro__copy :is(.eyebrow, .detail-back) {
-  direction: ltr;
-  justify-content: flex-start !important;
-  text-align: left !important;
-}
-.research-opportunity-detail[dir="ltr"] .research-cta :is(.research-cta__icon, .research-cta__button) { align-self: flex-start; }

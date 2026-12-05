@@ -7703,3 +7703,16 @@ html.hpc-route-transition::view-transition-new(root) {
   }
 
 }
+/* HPC - Reduce Track Hero Image Visibility */
+
+:is(
+  .research-intro__image,
+  .clinical-skills-hero-image,
+  .poster-oral-hero-image,
+  .scientific-program-hero-image,
+  .three-mt-hero-image
+) img,
+.pathway-detail:not(.location-detail)
+> .detail-hero .detail-image-wrap img {
+  opacity: 0.55 !important;
+}
