@@ -116,18 +116,19 @@ function Hero() {
     <section ref={sectionRef} id="hero" className="hero-section" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"} aria-labelledby="hero-video-title">
       <div className="hero-film">
         <div className="hero-film__media" aria-hidden="true">
-          <img className="hero-film__poster" src={posterSrc} alt="" fetchPriority="high" loading="eager" />
+          {(reducedMotion || videoFailed) && (
+  <img className="hero-film__poster" src={posterSrc} alt="" />
+)}
           {!reducedMotion && (
             <video
               ref={videoRef}
               className={"hero-film__video" + (videoPlaying && !videoFailed ? " is-playing" : "") + (videoFailed ? " is-failed" : "")}
               src={videoSrc}
-              poster={posterSrc}
               autoPlay
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="auto"
               onLoadedData={revealVideoFrame}
               onPlaying={revealVideoFrame}
               onError={() => {
@@ -310,15 +311,16 @@ function About({ content }: { content: HomeContent }) {
 />
         </Reveal>
         <div className="about-stack">
-          <div className="statement-card statement-card--vision">
-            <div className="statement-number">01</div>
-            <div><p className="card-label">{about.visionLabel}</p><h3>{about.visionTitle}</h3><p>{about.visionText}</p></div>
-          </div>
-          <div className="statement-card statement-card--mission">
-            <div className="statement-number">02</div>
-            <div><p className="card-label">{about.missionLabel}</p><h3>{about.missionTitle}</h3><p>{about.missionText}</p></div>
-          </div>
-        </div>
+  <Reveal className="statement-card statement-card--vision">
+    <div className="statement-number">01</div>
+    <div><p className="card-label">{about.visionLabel}</p><h3>{about.visionTitle}</h3><p>{about.visionText}</p></div>
+  </Reveal>
+
+  <Reveal className="statement-card statement-card--mission">
+    <div className="statement-number">02</div>
+    <div><p className="card-label">{about.missionLabel}</p><h3>{about.missionTitle}</h3><p>{about.missionText}</p></div>
+  </Reveal>
+</div>
       </div>
     </section>
   );

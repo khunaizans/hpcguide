@@ -7716,3 +7716,18 @@ html.hpc-route-transition::view-transition-new(root) {
 > .detail-hero .detail-image-wrap img {
   opacity: 0.55 !important;
 }
+/* HPC - Homepage Video Mobile Size */
+
+@media (max-width: 600px) {
+
+  .hero-film {
+    height: clamp(300px, 45svh, 420px) !important;
+  }
+
+  .hero-film__video,
+  .hero-film__poster {
+    object-fit: cover !important;
+    object-position: center center !important;
+  }
+
+}

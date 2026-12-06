@@ -14,7 +14,6 @@
     />
 
     <title>HPC-Guide</title>
-    <link rel="preload" href="/videos/hpc-hero-poster.webp" as="image" fetchpriority="high" />
     <link rel="preload" href="/fonts/thmanyahsans-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/thmanyahsans-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/thmanyahsans-Black.woff2" as="font" type="font/woff2" crossorigin />
@@ -69,10 +68,9 @@
       html[data-home-boot] #root:not(:has(main))::after {
         inset-block-start: var(--boot-header-height);
         block-size: var(--boot-film-height);
-        background:
-          radial-gradient(ellipse 50% 50% at center, rgb(27 46 64 / 40%) 0%, rgb(27 46 64 / 25%) 38%, rgb(27 46 64 / 10%) 76%, transparent 100%)
-            center 46% / min(100%, 1160px) clamp(200px, 40%, 300px) no-repeat,
-          url("/videos/hpc-hero-poster.webp") center var(--boot-film-position) / cover no-repeat;
+       background:
+  radial-gradient(ellipse 50% 50% at center, rgb(27 46 64 / 40%) 0%, rgb(27 46 64 / 25%) 38%, rgb(27 46 64 / 10%) 76%, transparent 100%)
+    center 46% / min(100%, 1160px) clamp(200px, 40%, 300px) no-repeat;
         -webkit-mask-image: var(--hpc-home-hero-fade);
         mask-image: var(--hpc-home-hero-fade);
       }
