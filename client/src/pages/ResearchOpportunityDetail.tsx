@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, Sparkles } from "lucide-react";
 import { Link } from "wouter";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import LockedRegistrationAction from "@/components/LockedRegistrationAction";
 import {
   loadPublishedRoute,
   routeToPathway,
@@ -337,8 +338,7 @@ if (isLoading) {
             <div className="research-cta__icon"><Sparkles size={20} /></div>
             <h2>{localize(content.ctaTitle)}</h2>
             <p>{localize(content.ctaDescription)}</p>
-            <a className="research-cta__button" href={content.conferenceUrl || "#"} onClick={openConference}>{localize(content.ctaLabel)}<ExternalLink size={15} /></a>
-            {!content.conferenceUrl && <small className="research-cta__note"></small>}
+            <LockedRegistrationAction />            {!content.conferenceUrl && <small className="research-cta__note"></small>}
           </Reveal>
         </div>
       </section>
