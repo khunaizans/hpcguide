@@ -7896,3 +7896,24 @@ html.hpc-route-transition::view-transition-new(root) {
 }
 
 }
+/* HPC - English Conference Identity Text Balance */
+
+.about-section[dir="ltr"] .about-title .section-description {
+  direction: ltr !important;
+  width: 100% !important;
+  text-align: justify !important;
+  text-align-last: center !important;
+  text-justify: inter-word !important;
+  text-wrap: wrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  margin-inline: auto !important;
+}
+/* HPC - English Conference Identity Heading Alignment */
+
+.about-section[dir="ltr"] .about-title .eyebrow {
+  direction: ltr !important;
+  flex-direction: row-reverse !important;
+  justify-content: flex-end !important;
+  text-align: left !important;
+}
