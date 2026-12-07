@@ -52,7 +52,7 @@ function Hero() {
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-  const videoSrc = import.meta.env.BASE_URL + "videos/hpc-hero.mp4";
+  const videoSrc = import.meta.env.BASE_URL + "videos/hpc-hero.mp4?v=20261207";
   const posterSrc = import.meta.env.BASE_URL + "videos/hpc-hero-poster.webp";
 
   const cancelFrame = () => {

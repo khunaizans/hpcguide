@@ -7841,3 +7841,58 @@ html.hpc-route-transition::view-transition-new(root) {
   }
 
 }
+/* HPC - English Conference Identity Alignment */
+
+.about-section[dir="ltr"] .about-title .section-description {
+  direction: ltr;
+  text-align: justify !important;
+  text-align-last: center !important;
+  text-wrap: wrap;
+  text-justify: inter-word;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+/* Move the decorative line to the left */
+.about-section[dir="ltr"] .about-title .eyebrow {
+  flex-direction: row-reverse !important;
+}
+
+/* Mobile - Match Arabic Identity Layout */
+@media (max-width: 900px) {
+
+  .about-section[dir="ltr"] .about-title {
+    text-align: center !important;
+  }
+
+  .about-section[dir="ltr"] .about-title .eyebrow {
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  .about-section[dir="ltr"] .about-title .section-description {
+    margin-inline: auto !important;
+  }
+
+}
+/* HPC - English Vision and Mission Number Alignment */
+
+@media (max-width: 700px) {
+
+  .about-section[dir="ltr"] .statement-card .statement-number {
+    right: auto !important;
+    left: 20px !important;
+    text-align: left !important;
+  }
+
+  .about-section[dir="ltr"] .statement-card .card-label {
+  right: auto !important;
+  left: 68px !important;
+  top: 18px !important;
+  height: 42px !important;
+  display: flex !important;
+  align-items: center !important;
+  text-align: left !important;
+}
+
+}
