@@ -7731,3 +7731,113 @@ html.hpc-route-transition::view-transition-new(root) {
   }
 
 }
+/* HPC - Increase Pathway Card Title Size */
+
+.home-page .pathways-section .pathway-card .pathway-body p {
+  font-size: 19px !important;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .home-page .pathways-section .pathway-card .pathway-body p {
+    font-size: 18px !important;
+  }
+}
+/* HPC - Mobile Navigation Popup Animation */
+
+@media (max-width: 900px) {
+
+  .site-header .nav-links.nav-links--open {
+    transform-origin: top left !important;
+    animation: hpcMobileMenuOpen 0.38s
+      cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+
+  .site-header .nav-links.nav-links--open.nav-links--closing {
+    animation: hpcMobileMenuClose 0.24s
+      ease-in both !important;
+    pointer-events: none;
+  }
+
+}
+
+@keyframes hpcMobileMenuOpen {
+  from {
+    opacity: 0;
+    transform: translate(-8px, -20px) scale(0.88);
+    filter: blur(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes hpcMobileMenuClose {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    filter: blur(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-8px, -20px) scale(0.88);
+    filter: blur(5px);
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+
+  .site-header .nav-links.nav-links--open,
+  .site-header .nav-links.nav-links--closing {
+    animation: none !important;
+  }
+
+}
+/* HPC - Mobile Navigation Active Indicator */
+
+@media (max-width: 900px) {
+
+  .site-header .nav-links .nav-indicator {
+    display: none !important;
+  }
+
+  .site-header .nav-links a {
+    position: relative;
+  }
+
+  .site-header .nav-links a.active::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 24px;
+    height: 2px;
+    border-radius: 99px;
+    background: #914DE6;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+}
+/* HPC - English Mobile Navigation Animation Fix */
+
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+
+  html[lang="en"] .site-header .nav-links.nav-links--open {
+    transform-origin: top left !important;
+    animation: hpcMobileMenuOpen 0.38s
+      cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+
+  html[lang="en"] .site-header
+  .nav-links.nav-links--open.nav-links--closing {
+    animation: hpcMobileMenuClose 0.24s
+      ease-in both !important;
+    pointer-events: none;
+  }
+
+}
