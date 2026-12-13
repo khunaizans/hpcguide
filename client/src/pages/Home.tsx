@@ -17,7 +17,6 @@ import { supabase } from "@/lib/supabase";
 import { getMediaUrl } from "@/lib/mediaUrl";
 import { homeScrollStorageKey, readHomeNavigation, type HomeNavigation, type HomeScrollPosition } from "@/lib/homeScroll";
 import { PublicShellSnapshotProvider, usePublicShell } from "@/contexts/PublicShellContext";
-import { subscribeMediaQuery } from "@/lib/browserCompat";
 
 function Reveal({
   children,
@@ -53,23 +52,11 @@ function Hero() {
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-  const [videoTimedOut, setVideoTimedOut] = useState(false);
-const videoSrc =
-  import.meta.env.BASE_URL +
-  "videos/hpc-hero.mp4?v=" +
-  __HPC_VIDEO_VERSION__;
-
-const posterSrc =
-  import.meta.env.BASE_URL +
-  "videos/hpc-hero-poster.webp?v=" +
-  __HPC_POSTER_VERSION__;
+  const videoSrc = import.meta.env.BASE_URL + "videos/hpc-hero.mp4?v=20261207";
+  const posterSrc = import.meta.env.BASE_URL + "videos/hpc-hero-poster.webp";
 
   const cancelFrame = () => {
-    if (frameCallback.current !== null) {
-  videoRef.current?.cancelVideoFrameCallback?.(
-    frameCallback.current
-  );
-}
+    if (frameCallback.current !== null) videoRef.current?.cancelVideoFrameCallback(frameCallback.current);
     if (animationFrame.current !== null) cancelAnimationFrame(animationFrame.current);
     frameCallback.current = null;
     animationFrame.current = null;
@@ -101,27 +88,12 @@ const posterSrc =
       setReducedMotion(preference.matches);
       setVideoPlaying(false);
     };
-    const unsubscribeMotion = subscribeMediaQuery(
-  preference,
-  updateMotion
-);
+    preference.addEventListener("change", updateMotion);
     return () => {
-      unsubscribeMotion();
+      preference.removeEventListener("change", updateMotion);
       cancelFrame();
     };
   }, []);
-
-  useEffect(() => {
-  if (reducedMotion || videoPlaying || videoFailed) {
-    return;
-  }
-
-  const timeout = window.setTimeout(() => {
-    setVideoTimedOut(true);
-  }, 6000);
-
-  return () => window.clearTimeout(timeout);
-}, [reducedMotion, videoPlaying, videoFailed]);
 
   // Follow the existing fixed header, including its responsive and CMS sizes.
   useLayoutEffect(() => {
@@ -144,8 +116,7 @@ const posterSrc =
     <section ref={sectionRef} id="hero" className="hero-section" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"} aria-labelledby="hero-video-title">
       <div className="hero-film">
         <div className="hero-film__media" aria-hidden="true">
-          {(reducedMotion || videoFailed ||
-  (videoTimedOut && !videoPlaying)) && (
+          {(reducedMotion || videoFailed) && (
   <img className="hero-film__poster" src={posterSrc} alt="" />
 )}
           {!reducedMotion && (
@@ -726,17 +697,8 @@ const revealSelector = ".home-reveal[data-reveal], .pathways-history-stats[data-
 
 function getRevealBounds(element: HTMLElement) {
   const rect = element.getBoundingClientRect();
-  const translation = getComputedStyle(element).translate || "none";
-
-  const offset =
-    parseFloat(translation.split(/\s+/)[1] || "0") || 0;
-
-  return {
-    top: rect.top - offset,
-    bottom: rect.bottom - offset,
-    height: rect.height,
-    paintedTop: rect.top,
-  };
+  const offset = parseFloat(getComputedStyle(element).translate.split(" ")[1]) || 0;
+  return { top: rect.top - offset, bottom: rect.bottom - offset, height: rect.height, paintedTop: rect.top };
 }
 
 function getRevealOverlap({ top, bottom }: { top: number; bottom: number }, viewportTop: number, viewportBottom: number) {
@@ -1256,10 +1218,7 @@ const animation = element.animate(
 
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
-    const unsubscribeRevealMotion = subscribeMediaQuery(
-  reducedMotion,
-  schedule
-);
+    reducedMotion.addEventListener("change", schedule);
     const revealObserver = typeof IntersectionObserver === "function"
       ? new IntersectionObserver(schedule, { threshold: 0.16 })
       : null;
@@ -1292,7 +1251,7 @@ const animation = element.animate(
       cancelAnimationFrame(activationFrame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      unsubscribeRevealMotion();
+      reducedMotion.removeEventListener("change", schedule);
       revealObserver?.disconnect();
       resizeObserver?.disconnect();
     };

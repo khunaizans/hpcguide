@@ -232,18 +232,15 @@ useLayoutEffect(() => {
     });
   };
 
-  const observer =
-  typeof ResizeObserver === "function"
-    ? new ResizeObserver(updateHeight)
-    : null;
+  const observer = new ResizeObserver(updateHeight);
 
-observer?.observe(content);
+  observer.observe(content);
   updateHeight();
 
   window.addEventListener("resize", updateHeight);
 
   return () => {
-    observer?.disconnect();
+    observer.disconnect();
     cancelAnimationFrame(frameId);
     window.removeEventListener("resize", updateHeight);
   };

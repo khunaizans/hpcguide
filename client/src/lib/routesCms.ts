@@ -1,7 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { pathwayCards } from "@/lib/pathways";
 import type { CmsRow } from "@/lib/adminTables";
-import { createTimeoutSignal } from "@/lib/browserCompat";
 
 export type RouteContentItem = { id: string; title: string; subtitle: string; description: string; imageUrl: string; buttonLabel: string; buttonUrl: string; visible: boolean; order: number };
 export type RouteEvent = { id: string; date: string; title: string; description: string; visible: boolean; order: number };
@@ -83,7 +82,7 @@ export async function loadPublishedRoute(slug: string) {
     .from("pages")
     .select("*")
     .eq("slug", routeSlug(slug))
-    .abortSignal(createTimeoutSignal(8000))
+    .abortSignal(AbortSignal.timeout(8000))
     .maybeSingle();
 
   if (error || !data) return base;

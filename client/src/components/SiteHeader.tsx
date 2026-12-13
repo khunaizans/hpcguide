@@ -386,24 +386,14 @@ useEffect(() => {
   let frame2 = 0;
   frame1 = requestAnimationFrame(() => {
     frame2 = requestAnimationFrame(() => {
-      let targetId: string | null = null;
-
-try {
-  targetId = sessionStorage.getItem(
-    HEADER_ANIMATION_KEY
-  );
-} catch {
-  return;
-}
+      const targetId = sessionStorage.getItem(
+        HEADER_ANIMATION_KEY
+      );
 
       if (!targetId) return;
       if (!document.getElementById(targetId)) return;
 
-      try {
-  sessionStorage.removeItem(HEADER_ANIMATION_KEY);
-} catch {
-  // Storage may be unavailable in some browsers.
-}
+      sessionStorage.removeItem(HEADER_ANIMATION_KEY);
 
       playHeaderAnimation(targetId);
     });

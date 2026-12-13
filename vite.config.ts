@@ -5,7 +5,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { defineConfig, type Plugin, type ViteDevServer } from "vite";
 import { vitePluginManusRuntime } from "vite-plugin-manus-runtime";
-import { createHash } from "node:crypto";
 
 // =============================================================================
 // Manus Debug Collector - Vite Plugin
@@ -211,7 +210,7 @@ const githubPagesFallback: Plugin = {
     const indexFile = path.join(outputDir, "index.html");
     const fallbackFile = path.join(outputDir, "404.html");
 
-
+    
 if (fs.existsSync(indexFile)) {
   fs.writeFileSync(
     fallbackFile,
@@ -252,28 +251,8 @@ const plugins = [
   githubPagesFallback,
 ];
 
-function getAssetVersion(relativePath: string) {
-  const filePath = path.resolve(
-    import.meta.dirname,
-    "client/public",
-    relativePath
-  );
-
-  return createHash("sha256")
-    .update(fs.readFileSync(filePath))
-    .digest("hex")
-    .slice(0, 12);
-}
-
 export default defineConfig({
-  plugins, define: {
-  __HPC_VIDEO_VERSION__: JSON.stringify(
-    getAssetVersion("videos/hpc-hero.mp4")
-  ),
-  __HPC_POSTER_VERSION__: JSON.stringify(
-    getAssetVersion("videos/hpc-hero-poster.webp")
-  ),
-},
+  plugins,
     base: "/",
   resolve: {
     alias: {
@@ -281,16 +260,13 @@ export default defineConfig({
       "@shared": path.resolve(import.meta.dirname, "shared"),
       "@assets": path.resolve(import.meta.dirname, "attached_assets"),
     },
-
   },
   envDir: path.resolve(import.meta.dirname),
   root: path.resolve(import.meta.dirname, "client"),
   build: {
-  target: ["es2018", "chrome80", "edge80", "firefox78", "safari13"],
-  cssTarget: ["chrome80", "safari13"],
-  outDir: path.resolve(import.meta.dirname, "dist/public"),
-  emptyOutDir: true,
-},
+    outDir: path.resolve(import.meta.dirname, "dist/public"),
+    emptyOutDir: true,
+  },
   server: {
     port: 3000,
     strictPort: false, // Will find next available port if 3000 is busy

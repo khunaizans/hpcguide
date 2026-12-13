@@ -53,11 +53,7 @@ const sectionItems = (name: string) =>
   const p = (name: string) => item(pathwayItems, name);
   const q = (name: string) => item(assistantItems, name);
   const r = (name: string) => item(resourceItems, name);
-  const next = (
-  typeof structuredClone === "function"
-    ? structuredClone(fallbackHomeContent)
-    : JSON.parse(JSON.stringify(fallbackHomeContent))
-) as HomeContent;
+  const next = structuredClone(fallbackHomeContent) as HomeContent;
   next.visibility = { hero: section("hero")?.is_visible !== false, about: section("about")?.is_visible !== false, pathways: section("pathways")?.is_visible !== false, assistant: section("assistant")?.is_visible !== false, resources: section("resources")?.is_visible !== false };
   next.hero = { kicker: text(h("kicker"), "title", hero.kicker), titleLead: text(h("title-lead"), "title", hero.titleLead), titleAccent: text(h("title-accent"), "title", hero.titleAccent), description: text(h("description"), "description", hero.description), topRight: text(h("top-right"), "title", hero.topRight), topLeft: text(h("top-left"), "title", hero.topLeft), image: text(h("image"), "image_url", hero.image), imageAlt: text(h("image"), "alt_text", hero.imageAlt) };
   next.about = { eyebrow: text(a("eyebrow"), "title", about.eyebrow), titleLine1: text(a("title-line-1"), "title", about.titleLine1), titleLine2: text(a("title-line-2"), "title", about.titleLine2), description: text(a("description"), "description", about.description), visionLabel: text(a("vision-label"), "title", about.visionLabel), visionTitle: text(a("vision-title"), "title", about.visionTitle), visionText: a("vision-text")?.is_visible === false

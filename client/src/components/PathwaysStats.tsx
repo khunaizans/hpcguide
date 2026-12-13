@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./PathwaysStats.css";
-import { subscribeMediaQuery } from "@/lib/browserCompat";
+
 export type ConferenceEdition = {
   year: string;
   name: string;
@@ -100,7 +100,7 @@ function AnimatedStatNumber({ value }: { value: number }) {
       // The gap between thresholds absorbs the existing card reveal offset.
       observer = new IntersectionObserver(entries => {
         if (motion.matches) return;
-        const entry = entries[entries.length - 1];
+        const entry = entries.at(-1);
         if (!entry) return;
         if (active && entry.intersectionRatio <= 0.02) {
           stop();
@@ -113,10 +113,10 @@ function AnimatedStatNumber({ value }: { value: number }) {
     };
 
     observe();
-    const unsubscribeMotion = subscribeMediaQuery(motion, observe);
+    motion.addEventListener("change", observe);
     return () => {
       observer?.disconnect();
-      unsubscribeMotion();
+      motion.removeEventListener("change", observe);
       stop();
     };
   }, [value]);

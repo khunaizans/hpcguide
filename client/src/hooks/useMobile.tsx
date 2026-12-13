@@ -1,5 +1,4 @@
 import * as React from "react";
-import { subscribeMediaQuery } from "@/lib/browserCompat";
 
 const MOBILE_BREAKPOINT = 768;
 
@@ -13,9 +12,9 @@ export function useIsMobile() {
     const onChange = () => {
       setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
     };
-    const unsubscribe = subscribeMediaQuery(mql, onChange);
+    mql.addEventListener("change", onChange);
     setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    return unsubscribe;
+    return () => mql.removeEventListener("change", onChange);
   }, []);
 
   return !!isMobile;

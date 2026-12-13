@@ -81,30 +81,7 @@ html[data-home-boot]:not(:has(#root main)),
 html[data-home-boot]:not(:has(#root main)) body {
   background: #1b2e40 !important;
 }
-/* HPC - Legacy Browser Boot Background */
 
-@supports not selector(:has(main)) {
-
-  html[data-home-boot],
-  html[data-home-boot] body {
-    background: #1b2e40 !important;
-  }
-
-}
-
-@supports not (height: 100svh) {
-
-  html[data-home-boot] #root {
-    --boot-film-height: clamp(480px, 72vh, 840px);
-  }
-
-  @media (max-width: 600px) {
-    html[data-home-boot] #root {
-      --boot-film-height: clamp(420px, 68vh, 620px);
-    }
-  }
-
-}
     </style>
     <link rel="stylesheet" href="/src/index.css" />
     <link rel="icon" type="image/png" href="/images/hpc-logo_739bab33-optimized.png" />
@@ -120,7 +97,6 @@ html[data-home-boot]:not(:has(#root main)) body {
   !route.startsWith("//")
 ) {
   window.history.replaceState(null, "", route);
-
 }
         if (location.pathname.replace(/\/+$/, "") === "%BASE_URL%".replace(/\/+$/, "")) {
           document.documentElement.dataset.homeBoot =
@@ -134,11 +110,9 @@ html[data-home-boot]:not(:has(#root main)) body {
               "",
               location.pathname + location.search
             );
-
           }
         }
       })();
-
     </script>
   </head>
 
