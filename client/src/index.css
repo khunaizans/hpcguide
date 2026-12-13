@@ -7917,3 +7917,31 @@ html.hpc-route-transition::view-transition-new(root) {
   justify-content: flex-end !important;
   text-align: left !important;
 }
+/* HPC - Cross Browser Viewport Compatibility */
+
+@supports not (height: 100svh) {
+
+  .hero-film {
+    height: clamp(480px, 72vh, 840px);
+  }
+
+  @media (max-width: 600px) {
+    .hero-film {
+      height: clamp(300px, 45vh, 420px) !important;
+    }
+  }
+
+}
+
+/* HPC - Legacy Browser Reveal Compatibility */
+
+@supports not (translate: 0 1px) {
+
+  .home-page .home-reveal[data-reveal],
+  .home-page .pathways-history-stats[data-reveal],
+  .home-page [data-reveal-progress] {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+}

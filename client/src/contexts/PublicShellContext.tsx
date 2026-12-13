@@ -12,10 +12,33 @@ let pendingShell: Promise<PublicShell> | undefined;
 
 export function requestPublicShell(): Promise<PublicShell> {
   if (!supabase) return Promise.resolve(fallback);
-  pendingShell ??= loadPublishedShell(AbortSignal.timeout(8000))
-    .then(shell => shell ? { shell, customized: true } : fallback)
-    .catch(() => ({ ...fallback, failed: true }))
-    .finally(() => { pendingShell = undefined; });
+
+  if (!pendingShell) {
+    const controller = new AbortController();
+
+    let timeoutId: number;
+
+    const timeout = new Promise<PublicShell>((resolve) => {
+      timeoutId = window.setTimeout(() => {
+        controller.abort();
+        resolve({ ...fallback, failed: true });
+      }, 8000);
+    });
+
+    const request = Promise.resolve()
+      .then(() => loadPublishedShell(controller.signal))
+      .then(shell =>
+        shell ? { shell, customized: true } : fallback
+      )
+      .catch(() => ({ ...fallback, failed: true }));
+
+    pendingShell = Promise.race([request, timeout])
+      .finally(() => {
+        window.clearTimeout(timeoutId);
+        pendingShell = undefined;
+      });
+  }
+
   return pendingShell;
 }
 
