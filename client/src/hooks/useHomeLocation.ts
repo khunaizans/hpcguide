@@ -43,27 +43,75 @@ export const useHomeLocation: BrowserLocationHook = options => {
     const controller = new AbortController();
     pendingReturn = controller;
     const origin = window.location.href;
-    const cancel = () => controller.abort();
-    window.addEventListener("popstate", cancel, { signal: controller.signal });
-    window.addEventListener("pagehide", cancel, { signal: controller.signal });
+    const cleanup = () => {
+  window.removeEventListener("popstate", cancel);
+  window.removeEventListener("pagehide", cancel);
+};
+
+const cancel = () => {
+  controller.abort();
+  cleanup();
+};
+
+window.addEventListener("popstate", cancel);
+window.addEventListener("pagehide", cancel);
+
+controller.signal.addEventListener("abort", cleanup, {
+  once: true,
+});
 
     const content = needsContent
       ? Promise.all([loadPublishedHome(controller.signal), shell ?? requestPublicShell()])
       : undefined;
-    const layout = Promise.allSettled(fonts.map(font => font.load()));
-    void Promise.all([content, layout]).then(([data]) => {
-      if (pendingReturn !== controller) return;
-      pendingReturn = undefined;
-      if (controller.signal.aborted || window.location.href !== origin) {
-        cancel();
-        return;
-      }
+    let fontTimeout: number | undefined;
+
+const layout = Promise.race([
+  Promise.allSettled(
+    fonts.map(font =>
+      Promise.resolve().then(() => font.load())
+    )
+  ),
+  new Promise<void>(resolve => {
+    fontTimeout = window.setTimeout(resolve, 1500);
+  }),
+]).finally(() => {
+  window.clearTimeout(fontTimeout);
+});
+    void Promise.all([content, layout])
+  .then(([data]) => {
+    if (pendingReturn !== controller) return;
+
+    pendingReturn = undefined;
+
+    if (
+      controller.signal.aborted ||
+      window.location.href !== origin
+    ) {
       cancel();
-      if (data) {
-        const [load, shell] = data;
-        setPreparedHome({ load, shell });
-      }
-      goHome();
-    });
+      return;
+    }
+
+    cancel();
+
+    if (data) {
+      const [load, shell] = data;
+      setPreparedHome({ load, shell });
+    }
+
+    goHome();
+  })
+  .catch(() => {
+    if (pendingReturn !== controller) return;
+
+    pendingReturn = undefined;
+
+    const canNavigate =
+      !controller.signal.aborted &&
+      window.location.href === origin;
+
+    cancel();
+
+    if (canNavigate) goHome();
+  });
   }];
 };

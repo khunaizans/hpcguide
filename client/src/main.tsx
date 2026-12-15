@@ -1,4 +1,3 @@
-
 import i18n from "./lib/i18n";
 import { createRoot } from "react-dom/client";
 import App from "./App";
@@ -7,14 +6,33 @@ import "./admin.css";
 
 void i18n;
 
-const render = () => createRoot(document.getElementById("root")!).render(<App />);
-const restoringHome = document.documentElement.hasAttribute("data-home-boot")
-  && (readHomeNavigation().scroll?.y ?? 0) > 0;
+const render = () =>
+  createRoot(document.getElementById("root")!).render(<App />);
+
+const restoringHome =
+  document.documentElement.hasAttribute("data-home-boot") &&
+  (readHomeNavigation().scroll?.y ?? 0) > 0;
+
 const layoutFonts = restoringHome ? getHomeLayoutFonts() : [];
 
-// Measure a restored position with the same font metrics as the saved page.
 if (layoutFonts.length) {
-  void Promise.allSettled(layoutFonts.map(font => font.load())).then(render);
+  let rendered = false;
+
+  const renderOnce = () => {
+    if (rendered) return;
+
+    rendered = true;
+    window.clearTimeout(fontTimeout);
+    render();
+  };
+
+  const fontTimeout = window.setTimeout(renderOnce, 1500);
+
+  void Promise.allSettled(
+    layoutFonts.map(font =>
+      Promise.resolve().then(() => font.load())
+    )
+  ).then(renderOnce, renderOnce);
 } else {
   render();
 }

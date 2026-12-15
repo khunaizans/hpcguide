@@ -62,31 +62,60 @@ async function loadHomeSections(signal: AbortSignal): Promise<HomeContent | null
   return mapHomeContent(sections.data, items.data ?? []);
 }
 
-export async function loadPublishedHome(signal: AbortSignal): Promise<PublishedHomeLoad> {
-  if (!supabase) return { status: "success", content: fallbackHomeContent };
+export async function loadPublishedHome(
+  signal: AbortSignal
+): Promise<PublishedHomeLoad> {
+  if (!supabase) {
+    return { status: "success", content: fallbackHomeContent };
+  }
+
+  if (signal.aborted) return { status: "error" };
+
   const controller = new AbortController();
-  const cancel = () => controller.abort();
-  if (signal.aborted) cancel();
+
+  let timeoutId: number | undefined;
+  let finishCancellation: () => void = () => {};
+
+  const cancellation = new Promise<PublishedHomeLoad>(resolve => {
+    finishCancellation = () => resolve({ status: "error" });
+  });
+
+  const cancel = () => {
+    finishCancellation();
+    controller.abort();
+  };
+
   signal.addEventListener("abort", cancel, { once: true });
-  const timeout = window.setTimeout(cancel, 8000);
+
+  timeoutId = window.setTimeout(cancel, 8000);
+
+  const request: Promise<PublishedHomeLoad> = Promise.resolve()
+    .then(async (): Promise<PublishedHomeLoad> => {
+      const [sections, routes] = await Promise.all([
+        loadHomeSections(controller.signal),
+        loadPublishedRouteRecords(controller.signal, true),
+      ]);
+
+      return sections
+        ? {
+            status: "success",
+            content: {
+              ...sections,
+              pathways: {
+                ...sections.pathways,
+                cards: routes.map(routeToPathway),
+              },
+            },
+          }
+        : { status: "empty" };
+    })
+    .catch(() => ({ status: "error" }));
 
   try {
-    const [sections, routes] = await Promise.all([
-      loadHomeSections(controller.signal),
-      loadPublishedRouteRecords(controller.signal, true),
-    ]);
-    return sections ? {
-      status: "success",
-      content: {
-        ...sections,
-        pathways: { ...sections.pathways, cards: routes.map(routeToPathway) },
-      },
-    } : { status: "empty" };
-  } catch {
-    return { status: "error" };
+    return await Promise.race([request, cancellation]);
   } finally {
-    window.clearTimeout(timeout);
+    window.clearTimeout(timeoutId);
     signal.removeEventListener("abort", cancel);
-    cancel();
+    controller.abort();
   }
 }

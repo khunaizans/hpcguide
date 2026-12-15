@@ -48,7 +48,9 @@ function animateHeaderArrival(hash: string) {
     // Animate the section heading, not the entire section.
     const heading = section.querySelector<HTMLElement>("h1, h2");
 
-    if (!heading) return;
+    if (!heading || typeof heading.animate !== "function") {
+  return;
+}
 
     headerArrivalAnimation?.cancel();
 
@@ -101,9 +103,13 @@ function playHeaderAnimation(id: string) {
         ? section.querySelector<HTMLElement>(".hero-film__copy") ?? section
         : section;
 
-  activeHeaderAnimation?.cancel();
+ if (typeof target.animate !== "function") {
+  return;
+}
 
-  activeHeaderAnimation = target.animate(
+activeHeaderAnimation?.cancel();
+
+activeHeaderAnimation = target.animate(
     [
       {
         opacity: 0.72,
