@@ -264,9 +264,17 @@ export default defineConfig({
   envDir: path.resolve(import.meta.dirname),
   root: path.resolve(import.meta.dirname, "client"),
   build: {
-    outDir: path.resolve(import.meta.dirname, "dist/public"),
-    emptyOutDir: true,
+  outDir: path.resolve(import.meta.dirname, "dist/public"),
+  emptyOutDir: true,
+
+  rollupOptions: {
+    output: {
+      entryFileNames: "assets/hpc-v2-[name]-[hash].js",
+      chunkFileNames: "assets/hpc-v2-[name]-[hash].js",
+      assetFileNames: "assets/hpc-v2-[name]-[hash][extname]",
+    },
   },
+},
   server: {
     port: 3000,
     strictPort: false, // Will find next available port if 3000 is busy
