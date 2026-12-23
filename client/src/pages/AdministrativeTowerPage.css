@@ -1,16 +1,7 @@
-.venue-detail[data-venue="administrative-tower"] .venue-hero__copy::before {
-  content: none;
-}
-
-/* Let the shared Track-style mask reveal the page gradient beneath the photo. */
-.venue-detail[data-venue="administrative-tower"] .venue-hero__media::after {
-  content: none;
-}
-
 .tower-plans {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  gap: 20px;
 }
 
 .tower-plans figure {
@@ -18,46 +9,46 @@
   margin: 0;
 }
 
-.tower-plan__level {
-  margin-bottom: 16px;
-  font-size: clamp(20px, 2vw, 28px);
-  font-weight: 700;
-}
-
-.tower-plan__level span {
-  color: var(--teal);
-}
-
-.tower-plan__level::after {
-  content: attr(data-zoom-hint);
-  display: block;
-  margin-top: 8px;
-  color: #d4dcfa;
-  font-size: 13px;
-  font-weight: 400;
-}
-
-.tower-plan__media {
-  height: auto;
-  aspect-ratio: 4 / 5;
+.tower-plan__card {
   overflow: hidden;
-  background: #102b5e;
+  border-radius: 20px;
+  background: var(--venue-navy);
+  color: #fff;
 }
 
-.tower-plan__media a,
-.tower-plan__media img {
+.tower-plan__link {
   display: block;
-  width: 100%;
-  height: 100%;
+  color: inherit;
+  text-decoration: none;
 }
 
-.tower-plan__media a:focus-visible {
-  outline: 2px solid var(--teal);
+.venue-guide .tower-plan__link:focus-visible {
   outline-offset: -4px;
 }
 
-.tower-plan__media img {
+.tower-plan__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  background: #102b5e;
   object-fit: contain;
+}
+
+.tower-plan__caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+  padding: 14px 20px;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.tower-plan__caption svg {
+  flex: none;
+  color: var(--venue-green);
 }
 
 .tower-plan__empty {
@@ -67,19 +58,25 @@
   flex-direction: column;
   gap: 9px;
   min-height: 100%;
+  aspect-ratio: 4 / 5;
   padding: 40px 12px;
   background: #f8f9ff;
   text-align: center;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .tower-plans {
     grid-template-columns: 1fr;
-    gap: 16px;
   }
 }
 
-.venue-detail .tower-plan-lightbox {
+@media (prefers-reduced-motion: no-preference) {
+  .tower-plans > :nth-child(2).hpc-in-view {
+    transition-delay: 80ms;
+  }
+}
+
+.venue-guide .tower-plan-lightbox {
   width: min(1100px, calc(100vw - 32px));
   height: min(88vh, 900px);
   max-width: none;
@@ -97,19 +94,19 @@
 }
 
 /* Keep dialog hidden until opened */
-.venue-detail .tower-plan-lightbox[open] {
+.venue-guide .tower-plan-lightbox[open] {
   display: flex;
   flex-direction: column;
 }
 
 /* Background overlay */
-.venue-detail .tower-plan-lightbox::backdrop {
+.venue-guide .tower-plan-lightbox::backdrop {
   background: rgba(2, 4, 30, 0.88);
   backdrop-filter: blur(8px);
 }
 
 /* Top toolbar */
-.venue-detail .tower-plan-lightbox__toolbar {
+.venue-guide .tower-plan-lightbox__toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -125,13 +122,13 @@
 }
 
 /* Zoom and close controls */
-.venue-detail .tower-plan-lightbox__controls {
+.venue-guide .tower-plan-lightbox__controls {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.venue-detail .tower-plan-lightbox__controls button {
+.venue-guide .tower-plan-lightbox__controls button {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -150,12 +147,12 @@
   transition: background 0.25s ease;
 }
 
-.venue-detail .tower-plan-lightbox__controls button:hover {
+.venue-guide .tower-plan-lightbox__controls button:hover {
   background: #55DDE6;
   color: #0C0A65;
 }
 
-.venue-detail .tower-plan-lightbox__controls span {
+.venue-guide .tower-plan-lightbox__controls span {
   min-width: 48px;
   text-align: center;
   font-size: 14px;
@@ -163,7 +160,7 @@
 }
 
 /* Plan image viewer */
-.venue-detail .tower-plan-lightbox__viewport {
+.venue-guide .tower-plan-lightbox__viewport {
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -172,7 +169,7 @@
   text-align: center;
 }
 
-.venue-detail .tower-plan-lightbox__viewport img {
+.venue-guide .tower-plan-lightbox__viewport img {
   display: block;
   max-width: none;
   height: auto;
@@ -182,30 +179,30 @@
 
 /* Mobile */
 @media (max-width: 700px) {
-  .venue-detail .tower-plan-lightbox {
+  .venue-guide .tower-plan-lightbox {
     width: calc(100vw - 16px);
     height: 90vh;
     max-height: calc(100vh - 16px);
     border-radius: 14px;
   }
 
-  .venue-detail .tower-plan-lightbox__toolbar {
+  .venue-guide .tower-plan-lightbox__toolbar {
     padding: 12px;
     gap: 8px;
     font-size: 14px;
   }
 
-  .venue-detail .tower-plan-lightbox__controls {
+  .venue-guide .tower-plan-lightbox__controls {
     gap: 5px;
   }
 
-  .venue-detail .tower-plan-lightbox__controls button {
+  .venue-guide .tower-plan-lightbox__controls button {
     width: 34px;
     height: 34px;
     font-size: 20px;
   }
 
-  .venue-detail .tower-plan-lightbox__viewport {
+  .venue-guide .tower-plan-lightbox__viewport {
     padding: 10px;
   }
 }

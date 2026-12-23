@@ -12,10 +12,10 @@ import {
 
 import { getPathway } from "@/lib/pathways";
 
-import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import "./ClinicalSkillsDetail.css";
-import { Sparkles, ExternalLink, ArrowLeft, ArrowRight } from "lucide-react";
+import TrackDetailHeader from "./TrackDetailHeader";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getMediaUrl } from "@/lib/mediaUrl";
 
 type PosterTimelineEvent = {
@@ -234,8 +234,8 @@ const clinicalImageSrc = getMediaUrl(clinicalImage);
 
 if (isLoading) {
   return (
-    <main className="clinical-skills-page" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
-      <SiteHeader />
+    <main className="clinical-skills-page track-detail-redesign" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
+      <TrackDetailHeader />
       <div
         style={{ minHeight: "100vh" }}
         aria-busy="true"
@@ -247,8 +247,8 @@ if (isLoading) {
 
   return (
     <>
-      <main className="clinical-skills-page" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
-        <SiteHeader />
+      <main className="clinical-skills-page track-detail-redesign" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
+        <TrackDetailHeader />
 
 
 
@@ -283,12 +283,6 @@ if (isLoading) {
       </p>
     </div>
 
-    <div className="clinical-skills-visual" aria-hidden="true">
-      <div className="clinical-skills-orbit" />
-      <div className="clinical-skills-visual-core">
-        RESEARCH
-      </div>
-    </div>
   </section>
 
 
@@ -297,7 +291,7 @@ if (isLoading) {
     aria-labelledby="poster-timeline-title"
   >
     <div className="clinical-skills-timeline-heading">
-      <span>{localize("رحلة المشاركة")}</span>
+      <span className="track-detail-section-label">{localize("رحلة المشاركة")}</span>
       <h2 id="poster-timeline-title">{localize("الخط الزمني")}</h2>
     </div>
   <div className="clinical-skills-timeline-main">
@@ -309,7 +303,7 @@ if (isLoading) {
     )}
   <section className="clinical-skills-requirements">
     <div className="clinical-skills-requirements-heading">
-      <span>{localize("قبل المشاركة")}</span>
+      <span className="track-detail-section-label">{localize("قبل المشاركة")}</span>
       <h2>{localize("شروط التسجيل")}</h2>
     </div>
 
@@ -333,15 +327,7 @@ if (isLoading) {
     )}
   </section>
   </div>
-  <aside className="research-cta clinical-skills-registration">
-
-    <span className="research-cta__number">
-      05 <i></i>
-    </span>
-
-    <div className="research-cta__icon">
-      <Sparkles size={20} />
-    </div>
+  <aside className="research-cta clinical-skills-registration track-detail-registration">
 
 
   <h2>{localize(route?.ctaTitle || "مهتم بالمشاركة؟")}</h2>
@@ -358,7 +344,7 @@ if (isLoading) {
 
 
     </main>
-    <SiteFooter />
+    <SiteFooter homepage />
     </>
   );
 }

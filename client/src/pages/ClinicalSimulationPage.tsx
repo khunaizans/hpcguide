@@ -7,6 +7,7 @@ export default function ClinicalSimulationPage() {
 
   return (
     <VenueDetail
+      guide
       venue="clinical-simulation-center"
       title={title}
       titleId="simulation-page-title"

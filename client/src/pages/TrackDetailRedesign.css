@@ -1,0 +1,508 @@
+main.track-detail-redesign {
+  --track-navy: #1b2e40;
+  --track-cyan: #5fd0da;
+  --track-gutter: clamp(20px, 6.667vw, 96px);
+  --track-content-width: min(1248px, calc(100% - 2 * var(--track-gutter)));
+  --track-section-padding: 72px;
+  --track-end-padding: 128px;
+  --track-side-width: clamp(240px, 21.667vw, 312px);
+  --track-surface: rgb(255 255 255 / 8%);
+  --track-border: rgb(255 255 255 / 18%);
+  box-sizing: border-box;
+  padding: 0;
+  background: var(--track-navy);
+  color: white;
+  font-family: "Thmanyah Sans", Tahoma, Arial, sans-serif;
+}
+
+.track-detail-header {
+  height: 104px;
+}
+
+.track-detail-header:has(.shell-header-height--compact) {
+  height: 90px;
+}
+
+.track-detail-header .nav-links a[href$="#pathways"] {
+  border-radius: 999px;
+  background: var(--track-navy);
+  color: white;
+}
+
+.track-detail-redesign > :is(.scientific-program-hero, .clinical-skills-hero) {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 0;
+  height: auto;
+  min-height: 576px;
+  margin: 0;
+  padding: 112px 0 64px;
+  background: var(--track-navy);
+  color: white;
+}
+
+.track-detail-redesign :is(.scientific-program-hero-image, .clinical-skills-hero-image) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.track-detail-redesign :is(.scientific-program-hero-image, .clinical-skills-hero-image) img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1 !important;
+}
+
+main.track-detail-redesign > :is(.scientific-program-hero, .clinical-skills-hero) > :is(.scientific-program-hero-image, .clinical-skills-hero-image)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: url("/images/hpc-track-details/hero-fade.svg") center / 100% 100% no-repeat,
+    url("/images/hpc-track-details/hero-shade.svg") center / 100% 100% no-repeat;
+}
+
+.track-detail-redesign[dir="ltr"] :is(.scientific-program-hero-image, .clinical-skills-hero-image)::after {
+  transform: scaleX(-1);
+}
+
+.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content) {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: var(--track-content-width);
+  max-width: none;
+  margin: 0 auto;
+  text-align: start;
+  text-shadow: none;
+}
+
+.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content)::before {
+  content: none;
+}
+
+main.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content) .detail-back {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 12px;
+  min-height: 43px;
+  margin: 0 0 21px !important;
+  padding: 4px 19px !important;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 9%);
+  color: white !important;
+  font-size: 16px !important;
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content) .detail-back:hover {
+  background: rgb(255 255 255 / 17%);
+}
+
+.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content) :is(.scientific-program-pathway-number, .clinical-skills-eyebrow) {
+  display: block;
+  margin: 0 0 2px !important;
+  color: #bde8a9 !important;
+  font-size: 17px !important;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.track-detail-redesign :is(.scientific-program-hero, .clinical-skills-hero) h1 {
+  max-width: 100%;
+  margin: 0 0 14px;
+  color: white;
+  font-size: clamp(38px, 3.75vw, 54px);
+  font-weight: 700;
+  letter-spacing: normal;
+  line-height: 1.35;
+}
+
+.track-detail-redesign :is(.scientific-program-description, .clinical-skills-description) {
+  max-width: 724px;
+  margin: 0;
+  color: white;
+  font-size: 19px;
+  line-height: 1.8;
+}
+
+.track-detail-redesign > :is(.scientific-program-board, .clinical-skills-timeline) {
+  padding-block: var(--track-section-padding) var(--track-end-padding);
+  background: var(--track-navy) url("/images/hpc-track-details/track-background.svg") center / 100% 100% no-repeat;
+  color: white;
+}
+
+.track-detail-redesign .scientific-program-board {
+  padding-inline: 0;
+}
+
+.track-detail-redesign .scientific-program-board-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--track-side-width);
+  gap: 24px;
+  width: var(--track-content-width);
+  max-width: none;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.track-detail-redesign .track-detail-topic {
+  grid-column: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 32px 36px;
+  border: 1px solid var(--track-border);
+  border-radius: 20px;
+  background: var(--track-surface);
+  box-shadow: none;
+  color: white;
+  text-align: start;
+}
+
+.track-detail-redesign .track-detail-section-label {
+  display: block;
+  margin: 0 0 4px;
+  color: var(--track-cyan);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+.track-detail-redesign .track-detail-topic .track-detail-section-label {
+  font-size: 18px;
+}
+
+.track-detail-redesign .track-detail-topic h2 {
+  margin: 0 0 10px;
+  color: white;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.track-detail-redesign .track-detail-topic .scientific-program-card-description {
+  max-width: none;
+  margin: 0;
+  color: white;
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+.track-detail-redesign .track-detail-registration {
+  grid-column: 2;
+  align-self: start;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  padding: 27px;
+  border: 1px solid white;
+  border-radius: 20px;
+  background: white;
+  box-shadow: none;
+  color: var(--track-navy);
+  text-align: start;
+}
+
+.track-detail-redesign .scientific-program-registration-card {
+  grid-row: 1 / span 2;
+}
+
+.track-detail-redesign .track-detail-registration h2 {
+  margin: 0;
+  color: inherit;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.track-detail-redesign .track-detail-registration p {
+  margin: 5px 0 20px;
+  color: inherit;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.track-detail-redesign .track-detail-registration .hpc-registration-disabled {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 12px;
+  background: #e8dcfa !important;
+  color: #5a3a93 !important;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  opacity: 1 !important;
+}
+
+.track-detail-redesign .track-detail-registration .hpc-registration-disabled svg {
+  display: none;
+}
+
+.track-detail-redesign .track-detail-registration .hpc-registration-opening {
+  margin-top: 10px !important;
+  color: var(--track-navy) !important;
+  font-size: 15px !important;
+  line-height: 1.7;
+}
+
+.track-detail-redesign.clinical-skills-page {
+  --track-accent: #dd6282;
+}
+
+.track-detail-redesign .clinical-skills-timeline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--track-side-width);
+  column-gap: 24px;
+  padding-inline: max(var(--track-gutter), calc((100% - 1248px) / 2));
+}
+
+.track-detail-redesign .clinical-skills-timeline-main {
+  display: contents;
+}
+
+.track-detail-redesign .clinical-skills-timeline-heading,
+.track-detail-redesign .clinical-skills-timeline-main > :is(.research-timeline, p) {
+  grid-column: 1 / -1;
+}
+
+.track-detail-redesign .clinical-skills-timeline-heading,
+.track-detail-redesign .clinical-skills-timeline-main .clinical-skills-requirements-heading {
+  margin: 0 0 16px;
+  text-align: start;
+}
+
+.track-detail-redesign .clinical-skills-timeline-heading .track-detail-section-label,
+.track-detail-redesign .clinical-skills-timeline-main .clinical-skills-requirements-heading .track-detail-section-label {
+  display: block;
+  color: var(--track-cyan);
+}
+
+.track-detail-redesign .clinical-skills-timeline-heading h2,
+.track-detail-redesign .clinical-skills-timeline-main .clinical-skills-requirements-heading h2 {
+  margin: 0;
+  color: white;
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.track-detail-redesign .clinical-skills-timeline-main > .research-timeline {
+  --track-marker: 50px;
+  width: 100%;
+  max-width: none;
+  margin: 32px 0 64px;
+  padding: 0;
+}
+
+.track-detail-redesign .research-timeline::before,
+.track-detail-redesign .research-timeline::after {
+  background: var(--track-accent);
+}
+
+.track-detail-redesign .research-timeline::before {
+  opacity: 0.38;
+}
+
+.track-detail-redesign.clinical-skills-page .research-timeline .research-timeline__marker {
+  width: var(--track-marker);
+  height: var(--track-marker);
+  flex-basis: var(--track-marker);
+  border: 2px solid var(--track-accent);
+  border-radius: 50%;
+  background: var(--track-navy);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.track-detail-redesign .research-timeline__copy time {
+  color: #8fe3ea;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.track-detail-redesign .research-timeline__copy h3 {
+  margin-top: 0;
+  color: white;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.track-detail-redesign .research-timeline__marker span {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.track-detail-redesign .clinical-skills-timeline-main > .clinical-skills-requirements {
+  grid-column: 1;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: white;
+}
+
+.track-detail-redesign .clinical-skills-timeline-main .clinical-skills-requirements-list {
+  gap: 13px;
+}
+
+.track-detail-redesign .clinical-skills-timeline-main .clinical-skills-requirement {
+  gap: 12px;
+  padding: 18px 16px;
+  border: 1px solid var(--track-border);
+  border-radius: 16px;
+  background: var(--track-surface);
+  box-shadow: none;
+}
+
+.track-detail-redesign .clinical-skills-requirements-list > .clinical-skills-requirement:last-child:nth-child(odd) {
+  width: 100% !important;
+}
+
+.track-detail-redesign .clinical-skills-requirement .clinical-skills-requirement-number {
+  background: var(--track-accent);
+  color: var(--track-navy);
+}
+
+.track-detail-redesign .clinical-skills-timeline-main .clinical-skills-requirement p {
+  margin: 0;
+  color: white;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+@media (min-width: 761px) {
+  .track-detail-redesign .clinical-skills-timeline-main > .research-timeline {
+    top: 0;
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .track-detail-redesign .research-timeline::before,
+  .track-detail-redesign .research-timeline::after {
+    top: calc(var(--track-marker) / 2);
+  }
+
+  .track-detail-redesign .research-timeline__event .research-timeline__marker {
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  .track-detail-header,
+  .track-detail-header:has(.shell-header-height--compact) {
+    height: 80px;
+  }
+}
+
+@media (max-width: 760px) {
+  main.track-detail-redesign {
+    --track-gutter: 20px;
+    --track-section-padding: 40px;
+    --track-end-padding: 64px;
+  }
+
+  .track-detail-redesign > :is(.scientific-program-hero, .clinical-skills-hero) {
+    min-height: 499px;
+    padding: 120px 0 40px;
+  }
+
+  .track-detail-redesign :is(.scientific-program-hero, .clinical-skills-hero) h1 {
+    font-size: 30px;
+  }
+
+  .track-detail-redesign :is(.scientific-program-description, .clinical-skills-description) {
+    font-size: 18px;
+  }
+
+  .track-detail-redesign .scientific-program-board-container,
+  .track-detail-redesign .clinical-skills-timeline {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .track-detail-redesign .track-detail-registration {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .track-detail-redesign .scientific-program-board-container {
+    row-gap: 17px;
+  }
+
+  .track-detail-redesign .scientific-program-registration-card {
+    margin-block-start: 7px;
+  }
+
+  .track-detail-redesign .track-detail-topic {
+    padding: 21px;
+  }
+
+  .track-detail-redesign .track-detail-topic h2 {
+    font-size: 24px;
+  }
+
+  .track-detail-redesign .clinical-skills-timeline-heading {
+    margin-bottom: 0;
+  }
+
+  .track-detail-redesign .clinical-skills-timeline-heading h2,
+  .track-detail-redesign .clinical-skills-timeline-main .clinical-skills-requirements-heading h2 {
+    font-size: 30px;
+  }
+
+  .track-detail-redesign .clinical-skills-timeline-main > .research-timeline {
+    margin: 0 0 14px;
+  }
+
+  .track-detail-redesign[dir] .research-timeline::before,
+  .track-detail-redesign[dir] .research-timeline::after {
+    inset-inline: calc(var(--track-marker) / 2 - 1px) auto;
+  }
+
+  .track-detail-redesign .research-timeline__event {
+    grid-template-columns: var(--track-marker) minmax(0, 1fr);
+    align-items: center;
+    gap: 17px;
+    min-height: 75px;
+    padding: 0;
+    text-align: start;
+  }
+
+  .track-detail-redesign .research-timeline__event .research-timeline__marker {
+    margin: 0;
+  }
+
+  .track-detail-redesign .research-timeline__copy {
+    padding-top: 0;
+    text-align: start;
+  }
+
+  .track-detail-redesign .clinical-skills-timeline-main .clinical-skills-requirement p {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-detail-redesign .research-timeline::after {
+    display: none;
+  }
+
+  .track-detail-redesign .research-timeline::before {
+    display: block;
+  }
+}

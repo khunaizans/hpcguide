@@ -4,7 +4,6 @@ import { Trans, useTranslation } from "react-i18next";
 import { subscribeMediaQuery } from "@/lib/browserCompat";
 import {
   Check,
-  ChevronLeft,
   Clock3,
   Menu,
 } from "lucide-react";
@@ -18,6 +17,33 @@ import { supabase } from "@/lib/supabase";
 import { getMediaUrl } from "@/lib/mediaUrl";
 import { homeScrollStorageKey, readHomeNavigation, type HomeNavigation, type HomeScrollPosition } from "@/lib/homeScroll";
 import { PublicShellSnapshotProvider, usePublicShell } from "@/contexts/PublicShellContext";
+import "./Home.css";
+
+const homeMedia = `${import.meta.env.BASE_URL}images/hpc-home/`;
+
+function HomePhoto({ asset, src, fallback }: { asset?: string; src: string; fallback?: string }) {
+  return (
+    <picture>
+      {asset && <source media="(max-width: 760px)" srcSet={`${homeMedia}mobile-${asset}.png`} />}
+      <img
+        src={asset ? `${homeMedia}desktop-${asset}.png` : src || undefined}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        onError={event => {
+          if (!asset && fallback && event.currentTarget.getAttribute("src") !== fallback) {
+            event.currentTarget.src = fallback;
+            return;
+          }
+          event.currentTarget.style.visibility = "hidden";
+        }}
+        onLoad={event => {
+          event.currentTarget.style.visibility = "visible";
+        }}
+      />
+    </picture>
+  );
+}
 
 function Reveal({
   children,
@@ -148,6 +174,7 @@ function Hero() {
               ref={videoRef}
               className={"hero-film__video" + (videoPlaying && !videoFailed ? " is-playing" : "") + (videoFailed ? " is-failed" : "")}
               src={videoSrc}
+              poster={posterSrc}
               autoPlay
               muted
               loop
@@ -179,9 +206,9 @@ function Hero() {
 function SectionHeading({ eyebrow, title, description, light = false }: { eyebrow: string; title: React.ReactNode; description: React.ReactNode; light?: boolean }) {
   return (
     <div className={`section-heading ${light ? "section-heading--light" : ""}`}>
-      <p className="eyebrow"><span /> {eyebrow}</p>
+      <p className="home-section-label">{eyebrow}</p>
       {title ? <h2>{title}</h2> : null}
-      <p className="section-description">{description}</p>
+      <p className="home-section-description">{description}</p>
     </div>
   );
 }
@@ -252,21 +279,10 @@ const goals = [
               data-reveal-progress={0.08 + index * 0.05}
             >
 
-              <svg
-                viewBox="0 0 52 42"
-                width="42"
-                height="36"
-                aria-hidden="true"
-              >
-                <path
-  d="M26 3V26 M13 14L26 27L39 14 M6 36H46"
-  fill="none"
-  stroke="currentColor"
-  strokeWidth="6"
-  strokeLinecap="square"
-  strokeLinejoin="miter"
-/>
-              </svg>
+              <picture>
+                <source media="(max-width: 760px)" srcSet={`${homeMedia}mobile-objective-icon.png`} />
+                <img src={`${homeMedia}desktop-objective-icon.png`} width="58" height="64" alt="" loading="lazy" />
+              </picture>
 
                 <p>{isEnglish ? t(`strategicObjectives.items.${index + 1}`, { defaultValue: goal }) : goal}</p>
             </div>
@@ -302,49 +318,27 @@ function About({ content }: { content: HomeContent }) {
     missionText: "",
   } : content.about;
   return (
-    <section id="about" className="about-section section-pad" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
-      <div className="section-pattern research-pattern" aria-hidden="true"><span /><span /><span /><i>R</i></div>
-      <div className="container about-layout">
-        <Reveal className={`about-title${isEnglish && isHealthSlogan ? " about-title--health-slogan" : ""}`}>
-          <SectionHeading
-  eyebrow={about.eyebrow}
-  title={
-    about.titleLine1?.trim() || about.titleLine2?.trim() ? (
-      <>
-        {about.titleLine1}
-        <br />
-        <span>{about.titleLine2}</span>
-      </>
-    ) : null
-  }
-  description={
-  about.description
-    .replace(/\r\n?/g, "\n")
-    .replace(/\n(?:[\t ]*\n)+/g, "\n")
-    .split(/(الحادي عشر|الحادية عشر|الحادية عشرة|11th)/g)
-    .map((part, index) =>
-      ["الحادي عشر", "الحادية عشر", "الحادية عشرة", "11th"].includes(part) ? (
-        <span key={index} className="about-highlight">
-          {part}
-        </span>
-      ) : (
-        part
-      )
-    )
-}
-/>
+    <section id="about" className="home-identity" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
+      <div className="container home-identity__layout">
+        <Reveal>
+          <div className="section-heading">
+            <h2>{about.eyebrow === fallbackHomeContent.about.eyebrow ? t("homepage.identity") : about.eyebrow}</h2>
+            {(about.titleLine1.trim() || about.titleLine2.trim()) && (
+              <p className="home-identity__slogan">{[about.titleLine1.trim(), about.titleLine2.trim()].filter(Boolean).join(" ")}</p>
+            )}
+            <p className="home-section-description">{about.description}</p>
+          </div>
         </Reveal>
-        <div className="about-stack">
-  <Reveal className="statement-card statement-card--vision">
-    <div className="statement-number">01</div>
-    <div><p className="card-label">{about.visionLabel}</p><h3>{about.visionTitle}</h3><p>{about.visionText}</p></div>
-  </Reveal>
-
-  <Reveal className="statement-card statement-card--mission">
-    <div className="statement-number">02</div>
-    <div><p className="card-label">{about.missionLabel}</p><h3>{about.missionTitle}</h3><p>{about.missionText}</p></div>
-  </Reveal>
-</div>
+        <div className="home-identity__cards">
+          <Reveal className="home-identity__card">
+            <h3>{about.visionLabel}</h3>
+            <p>{[about.visionTitle, about.visionText].filter(Boolean).join(" ")}</p>
+          </Reveal>
+          <Reveal className="home-identity__card home-identity__card--mission">
+            <h3>{about.missionLabel}</h3>
+            <p>{[about.missionTitle, about.missionText].filter(Boolean).join(" ")}</p>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -356,7 +350,7 @@ function AccompanyingExhibition() {
   return (
     <section
       id="accompanying-exhibition"
-      className="accompanying-exhibition"
+      className="home-exhibition"
       dir={isEnglish ? "ltr" : "rtl"}
       lang={isEnglish ? "en" : "ar"}
     >
@@ -364,7 +358,6 @@ function AccompanyingExhibition() {
         <Reveal className="exhibition-content">
           <div className="exhibition-heading">
             <h2>{isEnglish ? t("exhibition.title") : "المعرض المصاحب"}</h2>
-            <h3></h3>
           </div>
 
           <div className="exhibition-intro">
@@ -402,308 +395,89 @@ function AccompanyingExhibition() {
   );
 }
 
+const trackPhotos: Record<string, string> = {
+  "scientific-program": "track-1",
+  "posters-research": "track-2",
+  "scientific-debates": "track-3",
+  "research-opportunities": "track-4",
+  "clinical-skills": "track-5",
+  "3mt": "track-6",
+  "visual-research": "track-7",
+  "research-review": "track-8",
+};
+
 function Pathways({ content }: { content: HomeContent }) {
   const { t, i18n } = useTranslation();
   const isEnglish = i18n.resolvedLanguage === "en";
-const [, navigate] = useLocation();
+  const [, navigate] = useLocation();
   const [touchedCard, setTouchedCard] = useState<number | null>(null);
-
   const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (navigationTimer.current !== null) {
-        clearTimeout(navigationTimer.current);
-      }
-    };
+  useEffect(() => () => {
+    if (navigationTimer.current !== null) clearTimeout(navigationTimer.current);
   }, []);
 
   return (
-    <section id="pathways" className="pathways-section section-pad">
-      <div className="section-pattern circuit-pattern" aria-hidden="true"><span /><span /><span /><i>AI</i></div>
+    <section id="pathways" className="home-tracks" dir={isEnglish ? "ltr" : "rtl"}>
       <div className="container">
-        <div className="pathways-intro-layout" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
-  <div className="pathways-intro-heading">
-    <Reveal>
-      <SectionHeading
-        eyebrow={isEnglish ? t("pathwaysIntro.label") : content.pathways.eyebrow}
-        title={
-          <>
-            {isEnglish ? t("pathwaysIntro.titleLead") : content.pathways.titleLine1}
-            <br />
-            <span>{isEnglish ? t("pathwaysIntro.titleAccent") : content.pathways.titleLine2}</span>
-          </>
-        }
-        description={isEnglish ? t("pathwaysIntro.description") : content.pathways.description}
-        light
-      />
-    </Reveal>
-  </div>
-
-  <PathwaysStats />
-</div>
-        <div className="pathway-grid" dir={isEnglish ? "ltr" : "rtl"}>
-          {content.pathways.cards.map((card, index) => (
-
-  <Reveal
-  key={card.eyebrow}
-  delay={index * 65}
-  className={`pathway-card pathway-card--${card.tone} hpc-route-${card.eyebrow.trim()} ${
-  touchedCard === index ? "mobile-touched" : ""
-} ${
-  card.eyebrow === "07"
-    ? "pathway-card--visual-research"
-    : card.eyebrow === "08"
-    ? "pathway-card--research-review"
-    : ""
-}`}
->
-
-              <div className="pathway-image-wrap"><img
- src={getMediaUrl(card.image)}
-  alt={card.title}
-  className="pathway-image"
-  onError={(e) => {
-  e.currentTarget.style.visibility = "hidden";
-}}
-onLoad={(e) => {
-  e.currentTarget.style.visibility = "visible";
-}}
-/>
- /<span className="pathway-index">{card.eyebrow}</span></div>
-
-<div className="pathway-body">
-  <p dir={isEnglish ? "ltr" : undefined} style={isEnglish ? { overflowWrap: "anywhere" } : undefined}>{isEnglish ? t(`pathwayNames.${card.eyebrow.trim() === "07" ? "visual-research" : card.eyebrow.trim() === "08" ? "research-review" : card.slug}`, { defaultValue: card.title }) : card.title}</p>
-  <span dir={isEnglish ? "ltr" : undefined} style={isEnglish ? { textAlign: "left" } : undefined}>{isEnglish ? t(`pathwayDescriptions.${card.eyebrow.trim() === "07" ? "visual-research" : card.eyebrow.trim() === "08" ? "research-review" : card.slug}`, { defaultValue: card.text }) : card.text}</span>
-</div>
-
-
-<Link
-  href={card.link_url}
-  className="pathway-card__click-layer"
-  aria-label={`استكشف ${card.title}`}
-  onClickCapture={(event) => {
-    const isTouchDevice = window.matchMedia(
-      "(hover: none) and (pointer: coarse)"
-    ).matches;
-
-    if (!isTouchDevice || event.detail === 0) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-
-    if (navigationTimer.current !== null) {
-      clearTimeout(navigationTimer.current);
-    }
-
-    setTouchedCard(index);
-
-    navigationTimer.current = setTimeout(() => {
-      navigationTimer.current = null;
-      navigate(card.link_url);
-    }, 550);
-  }}
-/>
-
-            </Reveal>
-          ))}
+        <div className="home-tracks__intro">
+          <Reveal>
+            <SectionHeading
+              eyebrow={isEnglish ? t("pathwaysIntro.label") : content.pathways.eyebrow}
+              title={<>{isEnglish ? t("pathwaysIntro.titleLead") : content.pathways.titleLine1}<br /><span>{isEnglish ? t("pathwaysIntro.titleAccent") : content.pathways.titleLine2}</span></>}
+              description={isEnglish ? t("pathwaysIntro.description") : content.pathways.description}
+              light
+            />
+          </Reveal>
+          <PathwaysStats />
         </div>
-      </div>
-    </section>
-  );
-}
 
-
-function Resources({ content }: { content: HomeContent }) {
-  const { t, i18n } = useTranslation();
-  const isEnglish = i18n.resolvedLanguage === "en";
-  const [towerRaised, setTowerRaised] = useState(false);
-  const [tappedCard, setTappedCard] = useState<string | null>(null);
-  const [, navigate] = useLocation();
-
-  return (
-    <section
-      id="resources"
-      className="resources-section section-pad"
-    >
-      <div className="container">
-        <Reveal>
-          <SectionHeading
-            eyebrow={isEnglish ? t("navigation.venue") : content.resources.eyebrow}
-            title={
-              <>
-                {isEnglish ? t("venueGuide.home.titleLead") : content.resources.titleLine1}
-                <br />
-                <span>{isEnglish ? t("venueGuide.home.titleAccent") : content.resources.titleLine2}</span>
-              </>
-            }
-            description={isEnglish ? t("venueGuide.home.description") : content.resources.description}
-          />
-        </Reveal>
-
-        <div className="resource-grid">
-          {content.resources.cards.map((location, index) => {
-            const isTower =
-              location.slug === "administrative-tower";
-              const isGraduate = location.slug === "postgraduate-studies";
-               const isSimulation =
-  location.slug === "clinical-simulation-center";
-            const cardTitle = isEnglish
-              ? t(`venueGuide.venues.${location.slug}.title`, { defaultValue: location.title })
-              : location.title;
-            const fallbackImage = getMediaUrl(
-              locations.find((item) => item.slug === location.slug)?.image
-            ) || `${import.meta.env.BASE_URL}images/nearby-map_c38385fb.png`;
+        <div className="pathway-grid home-track-grid">
+          {content.pathways.cards.map((card, index) => {
+            const number = card.eyebrow.trim();
+            const translationKey = number === "07" ? "visual-research" : number === "08" ? "research-review" : card.slug;
+            const title = isEnglish ? t("pathwayNames." + translationKey, { defaultValue: card.title }) : card.title;
+            const description = isEnglish ? t("pathwayDescriptions." + translationKey, { defaultValue: card.text }) : card.text;
+            const image = getMediaUrl(card.image);
+            const stockImage = fallbackHomeContent.pathways.cards.find(item => item.slug === card.slug)?.image;
+            const useFigmaPhoto = !image || image === getMediaUrl(stockImage);
 
             return (
               <Reveal
-                key={location.slug}
-                delay={
-  isTower ? 0 :
-  isGraduate ? 70 :
-  isSimulation ? 140 :
-  index * 70
-}
-
-
-className={`resource-card ${
-  isTower ? "resource-card--tower" : ""
-} ${
-  isGraduate ? "resource-card--graduate" : ""
-} ${
-  isSimulation ? "resource-card--simulation" : ""
-} ${
-  isTower && towerRaised ? "is-raised" : ""
-} ${
-  tappedCard === location.slug ? "is-touch-zoom" : ""
-}`}
-
-
+                key={card.eyebrow}
+                delay={index * 65}
+                className={"pathway-card home-track-card pathway-card--" + card.tone + " hpc-route-" + number + (touchedCard === index ? " mobile-touched" : "")}
               >
-               <Link
-  href={location.link_url}
-  className="resource-card__link"
-  aria-label={t("venueGuide.explore", { title: cardTitle })}
-onClick={(event) => {
-  if (
-    event.ctrlKey ||
-    event.metaKey ||
-    event.shiftKey ||
-    event.altKey ||
-    event.button !== 0
-  ) return;
+                <Link
+                  href={card.link_url}
+                  className="home-track-card__link"
+                  aria-label={title + " · " + t("homepage.trackDetails")}
+                  onClickCapture={event => {
+                    if (!window.matchMedia("(hover: none) and (pointer: coarse)").matches || event.detail === 0 ||
+                      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
 
-  if (!window.matchMedia("(hover: none)").matches && !isTower) {
-    return;
-  }
-
-  event.preventDefault();
-
- 
-if (isTower) {
-  setTowerRaised(true);
-}
-
-if (isGraduate || isSimulation) {
-  setTappedCard(location.slug);
-}
-
-window.setTimeout(() => {
-  navigate(location.link_url);
-}, isGraduate || isSimulation ? 850 : 450);
-}}
->
-                  {isTower ? (
-                    <>
-
-
-
-
-<div className="tower-seamless">
-  <div className="tower-seamless__frame">
-    <img
-      src={`${import.meta.env.BASE_URL}images/tower-card-new.webp`}
-      alt={t("venueGuide.venues.administrative-tower.title")}
-      className="tower-seamless__base"
-    />
-  </div>
-
-  <div className="tower-seamless__cap" aria-hidden="true">
-    <img
-      src={`${import.meta.env.BASE_URL}images/tower-roof-from-original-aligned.webp`}
-      alt=""
-      className="tower-seamless__roof"
-    />
-  </div>
-</div>
-
-<div className="resource-card__tower-info">
-  <h3>{t("venueGuide.venues.administrative-tower.title")}</h3>
-</div>
-
-</>
-) : (
-<>
-
-
-<div className="resource-card__icon">
-
-{isGraduate ? (
-  <div className="graduate-photo-window">
-    <img
-      src={`${import.meta.env.BASE_URL}images/graduate-studies-card-portrait.webp`}
-      alt={isEnglish ? t("venueGuide.venues.postgraduate-studies.title") : "الدراسات العليا"}
-      className="graduate-photo-image"
-    />
-  </div>
-) : isSimulation ? (
-
-
-<>
-  {/* الصورة الكاملة داخل البطاقة */}
-  <div className="simulation-photo-window">
-    <img
-      src={`${import.meta.env.BASE_URL}images/clinical-simulation-center.webp`}
-      alt={t("venueGuide.venues.clinical-simulation-center.title")}
-      className="simulation-photo-base"
-    />
-  </div>
-
-  {/* طبقة المبنى المعزولة */}
-  <img
-    src={`${import.meta.env.BASE_URL}images/clinical-simulation-building-cutout.webp`}
-    alt=""
-    aria-hidden="true"
-    className="simulation-building-popout"
-  />
-</>
-) : (
-
-    <img
-      src={getMediaUrl(
-        location.image?.includes("supabase.com/dashboard/")
-          ? `/images/${location.image.split("website").pop()?.replace(/^\/+/, "")}`
-          : location.image
-      ) || fallbackImage}
-      alt={cardTitle}
-      className="resource-card__icon-image"
-      onError={(event) => {
-        if (event.currentTarget.getAttribute("src") !== fallbackImage) {
-          event.currentTarget.src = fallbackImage;
-        }
-      }}
-    />
-  )}
-</div>
-
-                      <div className="resource-card__body">
-                        <h3>{cardTitle}</h3>
-                        <span className="resource-card__arrow">
-                          <ChevronLeft size={19} />
-                        </span>
-                      </div>
-                    </>
-                  )}
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (navigationTimer.current !== null) clearTimeout(navigationTimer.current);
+                    setTouchedCard(index);
+                    navigationTimer.current = setTimeout(() => {
+                      navigationTimer.current = null;
+                      navigate(card.link_url);
+                    }, 550);
+                  }}
+                >
+                  <div className="pathway-image-wrap">
+                    <HomePhoto asset={useFigmaPhoto ? trackPhotos[translationKey] : undefined} src={image} />
+                    <span className="pathway-index">{card.eyebrow}</span>
+                  </div>
+                  <div className="home-track-card__body">
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                    <span className="home-track-card__details">
+                      {t("homepage.trackDetails")}
+                      <span className="home-track-card__details-arrow" aria-hidden="true" />
+                    </span>
+                  </div>
                 </Link>
               </Reveal>
             );
@@ -714,6 +488,98 @@ window.setTimeout(() => {
   );
 }
 
+const administrativeTowerPhoto = `${import.meta.env.BASE_URL}images/tower-card-new.webp`;
+const venuePhotos: Record<string, string> = {
+  "postgraduate-studies": "venue-2",
+  "clinical-simulation-center": "venue-3",
+};
+
+function Resources({ content }: { content: HomeContent }) {
+  const { t, i18n } = useTranslation();
+  const isEnglish = i18n.resolvedLanguage === "en";
+  const [tappedCard, setTappedCard] = useState<string | null>(null);
+  const [, navigate] = useLocation();
+  const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (navigationTimer.current !== null) clearTimeout(navigationTimer.current);
+  }, []);
+
+  return (
+    <section id="resources" className="home-venue" dir={isEnglish ? "ltr" : "rtl"}>
+      <div className="container">
+        <Reveal>
+          <SectionHeading
+            eyebrow={isEnglish ? t("navigation.venue") : content.resources.eyebrow}
+            title={<>{isEnglish ? t("venueGuide.home.titleLead") : content.resources.titleLine1}<br /><span>{isEnglish ? t("venueGuide.home.titleAccent") : content.resources.titleLine2}</span></>}
+            description={isEnglish ? t("venueGuide.home.description") : content.resources.description}
+          />
+        </Reveal>
+        <div className="home-venue__grid">
+          {content.resources.cards.map((location, index) => {
+            const isTower = location.slug === "administrative-tower";
+            const isPhotoTap = location.slug === "postgraduate-studies" || location.slug === "clinical-simulation-center";
+            const title = isEnglish ? t("venueGuide.venues." + location.slug + ".title", { defaultValue: location.title }) : location.title;
+            const stockImage = getMediaUrl(locations.find(item => item.slug === location.slug)?.image);
+            const image = getMediaUrl(
+              location.image?.includes("supabase.com/dashboard/")
+                ? "/images/" + location.image.split("website").pop()?.replace(/^\/+/, "")
+                : location.image
+            );
+            const useDesignPhoto = !image || image === stockImage;
+            const useOriginalTowerPhoto = isTower && (
+              useDesignPhoto || image.split(/[?#]/, 1)[0].endsWith("administrative-tower_9516cac1.png")
+            );
+            const useNearbyIllustration = useDesignPhoto && location.slug === "nearby-facilities";
+
+            return (
+              <Reveal key={location.slug} delay={index * 200} className="home-venue-card">
+                <Link
+                  href={location.link_url}
+                  className={"home-venue-card__link" + (tappedCard === location.slug ? " is-tapped" : "")}
+                  aria-label={t("venueGuide.explore", { title })}
+                  onClick={event => {
+                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0 || event.detail === 0) return;
+                    if (!window.matchMedia("(hover: none)").matches && !isTower) return;
+
+                    event.preventDefault();
+                    if (navigationTimer.current !== null) clearTimeout(navigationTimer.current);
+                    if (isTower || isPhotoTap) setTappedCard(location.slug);
+                    navigationTimer.current = setTimeout(() => {
+                      navigationTimer.current = null;
+                      navigate(location.link_url);
+                    }, isPhotoTap ? 850 : 450);
+                  }}
+                >
+                  <div className="home-venue-card__photo">
+                    {useNearbyIllustration ? (
+                      <picture>
+                        <source media="(max-width: 760px)" srcSet={homeMedia + "mobile-venue-community.svg"} />
+                        <img src={homeMedia + "desktop-venue-community.svg"} alt="" loading="lazy" />
+                      </picture>
+                    ) : (
+                      <HomePhoto
+                        asset={useDesignPhoto ? venuePhotos[location.slug] : undefined}
+                        src={useOriginalTowerPhoto
+                          ? administrativeTowerPhoto
+                          : image || stockImage || import.meta.env.BASE_URL + "images/nearby-map_c38385fb.png"}
+                        fallback={isTower ? administrativeTowerPhoto : stockImage}
+                      />
+                    )}
+                  </div>
+                  <div className="home-venue-card__body">
+                    <h3>{title}</h3>
+                    <img src={homeMedia + "desktop-venue-arrow.svg"} alt="" />
+                  </div>
+                </Link>
+              </Reveal>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 type HomeLoad = { status: "loading" } | PublishedHomeLoad;
 
@@ -732,7 +598,6 @@ function getRevealBounds(element: HTMLElement) {
     top: rect.top - offset,
     bottom: rect.bottom - offset,
     height: rect.height,
-    paintedTop: rect.top,
   };
 }
 
@@ -825,32 +690,40 @@ const [cached] = useState(() => {
     if (!main) return;
     history.scrollRestoration = "manual";
     let entry: string;
-    let frame = 0;
+    let saveTimer: number | undefined;
+    let lastScrollY = window.scrollY;
+    let lastHash = window.location.hash;
+    const headerElement = main.querySelector(".site-header");
 let returnFrame1 = 0;
 let returnFrame2 = 0;
 
-    const save = () => {
-      if (!ready || pendingNavigation.current || history.state?.hpcHomeEntry !== entry) return;
-      const y = window.scrollY;
-      const headerHeight = main.querySelector(".site-header")?.getBoundingClientRect().height ?? 0;
+    const writePosition = (y: number, hash: string) => {
+      const currentY = window.scrollY;
+      const headerHeight = headerElement?.getBoundingClientRect().height ?? 0;
       const line = (headerHeight + window.innerHeight) / 2;
-      const section = Array.from(main.querySelectorAll<HTMLElement>(":scope > section[id]"))
-        .find(element => {
-          const rect = element.getBoundingClientRect();
-          return rect.top <= line && rect.bottom > line;
-        });
-      const position: HomeScrollPosition = {
-        entry,
-        sectionId: section?.id,
-        offset: section ? -section.getBoundingClientRect().top : 0,
-        y,
-        hash: window.location.hash,
-      };
+      const scrollDelta = y - currentY;
+      const position: HomeScrollPosition = { entry, offset: 0, y, hash };
+      for (const section of Array.from(main.querySelectorAll<HTMLElement>(":scope > section[id]"))) {
+        const rect = section.getBoundingClientRect();
+        if (rect.top > line + scrollDelta || rect.bottom <= line + scrollDelta) continue;
+        position.sectionId = section.id;
+        position.offset = scrollDelta - rect.top;
+        break;
+      }
       try {
         sessionStorage.setItem(`${homeScrollStorageKey}:${entry}`, JSON.stringify(position));
       } catch {
         // Scrolling still works when storage is unavailable.
       }
+    };
+
+    const save = () => {
+      if (!ready || pendingNavigation.current || history.state?.hpcHomeEntry !== entry) return;
+      window.clearTimeout(saveTimer);
+      saveTimer = undefined;
+      lastScrollY = window.scrollY;
+      lastHash = window.location.hash;
+      writePosition(lastScrollY, lastHash);
     };
 
     const applyNavigation = () => {
@@ -1014,12 +887,14 @@ let lastHeaderHash: string | null = null;
 let dedupeFrame = 0;
 
 const handleHistory = (event: Event) => {
-  if (
-    location.pathname.replace(/\/+$/, "") !==
-    import.meta.env.BASE_URL.replace(/\/+$/, "")
-  ) {
-    return;
+  const onHome = location.pathname.replace(/\/+$/, "") === import.meta.env.BASE_URL.replace(/\/+$/, "");
+  // Native Back/Forward can leave the current entry before scrolling settles.
+  if (event.type === "popstate" && saveTimer !== undefined && (!onHome || history.state?.hpcHomeEntry !== entry)) {
+    window.clearTimeout(saveTimer);
+    saveTimer = undefined;
+    writePosition(lastScrollY, lastHash);
   }
+  if (!onHome) return;
 
   if (event.type === "hpc:home-navigation") {
     const detail = (event as CustomEvent<HomeNavigation>).detail;
@@ -1047,28 +922,28 @@ const handleHistory = (event: Event) => {
 };
 
 const scheduleSave = () => {
-  if (frame) return;
-
-  frame = requestAnimationFrame(() => {
-    frame = 0;
-    save();
-  });
+  if (!ready || pendingNavigation.current || history.state?.hpcHomeEntry !== entry) return;
+  lastScrollY = window.scrollY;
+  lastHash = window.location.hash;
+  window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(save, 150);
 };
 
 
     applyNavigation();
     window.addEventListener("hpc:home-navigation", handleHistory);
     window.addEventListener("hpc:save-home-position", save);
-    window.addEventListener("popstate", handleHistory);
+    window.addEventListener("popstate", handleHistory, true);
     window.addEventListener("scroll", scheduleSave, { passive: true });
     window.addEventListener("pagehide", save);
     return () => {
-      cancelAnimationFrame(frame);
+      window.clearTimeout(saveTimer);
+      cancelAnimationFrame(dedupeFrame);
       cancelAnimationFrame(returnFrame1);
 cancelAnimationFrame(returnFrame2);
       window.removeEventListener("hpc:home-navigation", handleHistory);
       window.removeEventListener("hpc:save-home-position", save);
-      window.removeEventListener("popstate", handleHistory);
+      window.removeEventListener("popstate", handleHistory, true);
       window.removeEventListener("scroll", scheduleSave);
       window.removeEventListener("pagehide", save);
     };
@@ -1080,9 +955,15 @@ cancelAnimationFrame(returnFrame2);
 
     const header = main.querySelector(".site-header");
     let targets = new Set<HTMLElement>();
-    let goals: Element | null = null;
+    let goals: HTMLElement | null = null;
     let stats: Element | null = null;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const targetBounds = new Map<HTMLElement, ReturnType<typeof getRevealBounds>>();
+    const watchedLayout = new Set<Element>();
+    let layoutDirty = true;
+    let headerBottom = 0;
+    let statsBottomInset = 0;
+    let goalsBounds: { top: number; height: number } | undefined;
 
     const positioned = restoredReveals.current;
 
@@ -1151,6 +1032,19 @@ const animation = element.animate(
 };
 
 
+    const measureLayout = (scrollY: number) => {
+      headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+      statsBottomInset = document.documentElement.clientWidth * 0.05;
+      const rect = goals?.getBoundingClientRect();
+      goalsBounds = rect ? { top: rect.top + scrollY, height: rect.height } : undefined;
+      targetBounds.clear();
+      targets.forEach(target => {
+        const bounds = getRevealBounds(target);
+        targetBounds.set(target, { ...bounds, top: bounds.top + scrollY, bottom: bounds.bottom + scrollY });
+      });
+      layoutDirty = false;
+    };
+
     const update = () => {
       frame = 0;
 
@@ -1163,17 +1057,20 @@ const animation = element.animate(
       if (reducedMotion.matches) stopHeaderAnimations();
       const entrance = section && !reducedMotion.matches && typeof section.animate === "function" ? section : null;
       const intro = entrance?.querySelector<HTMLElement>(".hero-film__copy, .home-reveal:has(> .section-heading)");
-      const viewportTop = header?.getBoundingClientRect().bottom ?? 0;
-      const viewportBottom = window.innerHeight;
+      const scrollY = window.scrollY;
+      if (!reducedMotion.matches && (layoutDirty || !resizeObserver)) measureLayout(scrollY);
+      const viewportHeight = window.innerHeight;
+      const viewportTop = scrollY + headerBottom;
+      const viewportBottom = scrollY + viewportHeight;
       // Preserve the statistics observer's 5% bottom margin, which was relative to root width.
-      const statsBottom = viewportBottom - document.documentElement.clientWidth * 0.05;
-      const goalsRect = goals?.getBoundingClientRect();
-      const goalsProgress = goalsRect ? (viewportBottom - goalsRect.top) / (viewportBottom + goalsRect.height) : 0;
+      const statsBottom = viewportBottom - statsBottomInset;
+      const goalsProgress = goalsBounds ? (viewportBottom - goalsBounds.top) / (viewportHeight + goalsBounds.height) : 0;
       const elements = Array.from(targets);
       const next = elements.map(element => {
         if (reducedMotion.matches) return "instant";
         const trigger = element.dataset.revealProgress;
-        const bounds = getRevealBounds(element);
+        const bounds = targetBounds.get(element);
+        if (!bounds) return "pending";
         const bottom = element === stats ? statsBottom : viewportBottom;
         const entering = element.dataset.reveal === "pending";
         const minimumOverlap = entering ? Math.min(24, bounds.height * 0.16) : 0;
@@ -1182,7 +1079,7 @@ const animation = element.animate(
         const visible = trigger !== undefined
           ? goalsProgress >= Number(trigger)
           : getRevealOverlap(bounds, viewportTop, bottom) > minimumOverlap
-            && (!entering || element === intro || bounds.paintedTop < bottom);
+            && (!entering || element === intro || element.getBoundingClientRect().top < bottom - scrollY);
 
         // Release restored visibility when the element leaves the viewport.
         if (entrance?.contains(element)) positioned.delete(element);
@@ -1216,7 +1113,7 @@ const animation = element.animate(
       if (intro && entrance?.id === "hero") {
         // A fresh Home mount also starts the Hero copy's own entrance.
         // Settle that copy before animating it for this header click.
-        intro.getAnimations({ subtree: true }).forEach(animation => {
+        intro.getAnimations?.({ subtree: true }).forEach(animation => {
           if ("animationName" in animation && animation.animationName === "hero-copy-enter") animation.finish();
         });
         intro.dataset.headerEntrance = "";
@@ -1225,6 +1122,10 @@ const animation = element.animate(
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
+    };
+    const invalidateLayout = () => {
+      layoutDirty = true;
+      schedule();
     };
 
     scheduleRevealUpdate.current = schedule;
@@ -1256,7 +1157,7 @@ const animation = element.animate(
     if (animateSectionEntry.current) activateAfterPaint();
 
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", invalidateLayout);
     const unsubscribeRevealMotion = subscribeMediaQuery(
   reducedMotion,
   schedule
@@ -1264,6 +1165,10 @@ const animation = element.animate(
     const revealObserver = typeof IntersectionObserver === "function"
       ? new IntersectionObserver(schedule, { threshold: 0.16 })
       : null;
+    const resizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(invalidateLayout) : null;
+    resizeObserver?.observe(main);
+    if (header) resizeObserver?.observe(header);
+    document.fonts?.addEventListener?.("loadingdone", invalidateLayout);
     updateRevealTargets.current = () => {
       const next = new Set(main.querySelectorAll<HTMLElement>(revealSelector));
       targets.forEach(element => {
@@ -1273,15 +1178,25 @@ const animation = element.animate(
         if (!targets.has(element) && element.dataset.revealProgress === undefined) revealObserver?.observe(element);
       });
       targets = next;
-      goals = main.querySelector("#strategic-goals");
+      goals = main.querySelector<HTMLElement>("#strategic-goals");
       stats = main.querySelector(".pathways-history-stats[data-reveal]");
+      const layout = new Set<Element>(Array.from(main.querySelectorAll(":scope > section")));
+      targets.forEach(element => layout.add(element));
+      watchedLayout.forEach(element => {
+        if (layout.has(element)) return;
+        resizeObserver?.unobserve(element);
+        watchedLayout.delete(element);
+      });
+      layout.forEach(element => {
+        if (watchedLayout.has(element)) return;
+        resizeObserver?.observe(element);
+        watchedLayout.add(element);
+      });
+      layoutDirty = true;
       if (pendingHeaderEntrance.current) syncEntrance();
       else schedule();
     };
 
-    const resizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
-    resizeObserver?.observe(main);
-    if (header) resizeObserver?.observe(header);
     return () => {
       scheduleRevealUpdate.current = null;
       updateRevealTargets.current = null;
@@ -1292,7 +1207,8 @@ const animation = element.animate(
       cancelAnimationFrame(firstPaintFrame);
       cancelAnimationFrame(activationFrame);
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", invalidateLayout);
+      document.fonts?.removeEventListener?.("loadingdone", invalidateLayout);
       unsubscribeRevealMotion();
       revealObserver?.disconnect();
       resizeObserver?.disconnect();
@@ -1340,7 +1256,7 @@ if (!ready) {
         dir={isEnglish ? "ltr" : "rtl"}
         aria-busy={!ready || undefined}
       >
-        <SiteHeader contentReady={ready} />
+        <SiteHeader contentReady={ready} homepage />
         {content?.visibility.hero && <Hero />}
         {content && (
           <>
@@ -1353,7 +1269,7 @@ if (!ready) {
         )}
         {cmsMessage && <p className="container home-cms-status" role="status">{t(cmsMessage)}</p>}
       </main>
-      {content && <SiteFooter />}
+      {content && <SiteFooter homepage />}
     </PublicShellSnapshotProvider>
   );
 }

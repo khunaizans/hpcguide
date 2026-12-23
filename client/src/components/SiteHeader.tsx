@@ -80,7 +80,7 @@ function isPlainClick(event: MouseEvent<HTMLAnchorElement>) {
     && !event.shiftKey && !event.altKey;
 }
 
-export default function SiteHeader({ contentReady = true }: { contentReady?: boolean }) {
+export default function SiteHeader({ contentReady = true, homepage = false }: { contentReady?: boolean; homepage?: boolean }) {
   const snapshot = usePublicShell();
 
 const HEADER_ANIMATION_KEY = "hpc:header-arrival";
@@ -132,7 +132,35 @@ activeHeaderAnimation = target.animate(
   const headerHeight = snapshot ? shell.header.height
     : history.state?.hpcHeaderHeight === "compact" ? "compact" : defaultShell.header.height;
   const [location, navigate] = useLocation(); const isHome = location === "/"; const [menuOpen, setMenuOpen] = useState(false); const [activeSection, setActiveSection] = useState("hero");
-   const navRef = useRef<HTMLElement | null>(null); const itemRefs = useRef<Record<string, HTMLElement | null>>({}); const [indicator, setIndicator] = useState({ left: 0, width: 0, top: 0 });
+  const [menuClosing, setMenuClosing] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+  const sampleMenuMotion = (resume: boolean) => {
+    const menu = navRef.current;
+    if (!homepage || !menu) return;
+    if (resume) {
+      const { opacity, transform } = getComputedStyle(menu);
+      menu.style.setProperty("--hpc-menu-start-opacity", opacity);
+      menu.style.setProperty("--hpc-menu-start-transform", transform);
+    } else {
+      menu.style.removeProperty("--hpc-menu-start-opacity");
+      menu.style.removeProperty("--hpc-menu-start-transform");
+    }
+  };
+  const closeMenu = () => {
+    if (homepage && menuOpen && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      sampleMenuMotion(true);
+      setMenuClosing(true);
+    }
+    setMenuOpen(false);
+  };
+
+  useEffect(() => {
+    if (!menuClosing) return;
+    // The animation end normally closes the menu. Keep a fallback if canceled.
+    const timeout = window.setTimeout(() => setMenuClosing(false), 320);
+    return () => window.clearTimeout(timeout);
+  }, [menuClosing]);
+  const itemRefs = useRef<Record<string, HTMLElement | null>>({}); const [indicator, setIndicator] = useState({ left: 0, width: 0, top: 0 });
 const { i18n, t } = useTranslation();
 const currentLanguage = i18n.resolvedLanguage === "en" ? "en" : "ar";
 
@@ -180,11 +208,15 @@ const links = (snapshot?.shell.header.links ?? [])
 
 useEffect(() => {
   if (!isHome) return;
+  const sectionIds = shell.header.links
+    .filter(item => item.kind === "section")
+    .map(item => item.href.replace(/^\/?#/, ""));
+  const header = navRef.current?.closest(".site-header");
+  let frame = 0;
 
   const updateActiveSection = () => {
-    const headerHeight =
-      document.querySelector(".site-header")
-        ?.getBoundingClientRect().height ?? 0;
+    frame = 0;
+    const headerHeight = header?.getBoundingClientRect().height ?? 0;
 
 
 const pendingId = headerScrollTarget.current;
@@ -207,10 +239,6 @@ if (pendingId) {
 
     const threshold = headerHeight + 30;
 
-    const sectionIds = shell.header.links
-      .filter((item) => item.kind === "section")
-      .map((item) => item.href.replace(/^\/?#/, ""));
-
     let currentSection = "hero";
 
     for (const id of sectionIds) {
@@ -227,14 +255,17 @@ if (pendingId) {
     setActiveSection(currentSection);
   };
 
-  window.addEventListener("scroll", updateActiveSection, {
+  const scheduleActiveSection = () => {
+    if (!frame) frame = requestAnimationFrame(updateActiveSection);
+  };
+  window.addEventListener("scroll", scheduleActiveSection, {
     passive: true,
   });
 
 
 const handleScrollEnd = () => {
   headerScrollTarget.current = null;
-  updateActiveSection();
+  scheduleActiveSection();
 };
 
 window.addEventListener("scrollend", handleScrollEnd);
@@ -242,9 +273,10 @@ window.addEventListener("scrollend", handleScrollEnd);
   updateActiveSection();
 
   return () => {
+    cancelAnimationFrame(frame);
     window.removeEventListener(
       "scroll",
-      updateActiveSection
+      scheduleActiveSection
     );
      window.removeEventListener(
     "scrollend",
@@ -266,10 +298,10 @@ window.addEventListener("scrollend", handleScrollEnd);
     const updateIndicator = () => {
       const navRect = nav.getBoundingClientRect();
       const itemRect = item.getBoundingClientRect();
-      const width = window.innerWidth <= 900 ? 24 : 54;
+      const width = homepage ? itemRect.width : window.innerWidth <= 900 ? 24 : 54;
       const next = {
-        left: itemRect.left + (itemRect.width - width) / 2 - navRect.left,
-        top: itemRect.bottom - navRect.top - 1,
+        left: homepage ? item.offsetLeft : itemRect.left + (itemRect.width - width) / 2 - navRect.left,
+        top: homepage ? item.offsetTop : itemRect.bottom - navRect.top - 1,
         width,
       };
       setIndicator(current =>
@@ -287,7 +319,7 @@ window.addEventListener("scrollend", handleScrollEnd);
       observer?.disconnect();
       window.removeEventListener("resize", updateIndicator);
     };
-  }, [activeSection, menuOpen, isHome, snapshot, currentLanguage]);
+  }, [activeSection, menuOpen, isHome, snapshot, currentLanguage, homepage]);
 
 
 const goToHomeAnchor = (hash: string) => {
@@ -328,7 +360,7 @@ headerScrollTarget.current =
 
   window.scrollTo({
     top: Math.max(0, top),
-    behavior: "smooth",
+    behavior: homepage && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
   });
 
   return;
@@ -423,29 +455,71 @@ useEffect(() => {
   const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
     if (!isPlainClick(event)) return;
     event.preventDefault();
-    setMenuOpen(false);
+    closeMenu();
     goToHomeAnchor("");
   };
 
   const logoUrl = resolveShellLogoUrl(shell.header.logoUrl || defaultShell.header.logoUrl);
-  return <header className={`site-header shell-header--${shell.header.background} shell-header-text--${shell.header.textColor} shell-header-height--${headerHeight} shell-header-logo--${shell.header.logoSize}`}><div className="header-inner">{snapshot && <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="فتح القائمة">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>}{snapshot ? <a className="header-logo" href={import.meta.env.BASE_URL} aria-label="العودة للرئيسية" onClick={goHome}><div className="brand-mark brand-mark--compact"><HeaderLogo key={logoUrl} url={logoUrl} /></div></a> : <span className="header-logo" aria-hidden="true" />}<nav ref={navRef} className={menuOpen ? "nav-links nav-links--open" : "nav-links"} aria-label="التنقل الرئيسي">{links.map((item) => { const href = !isHome && item.kind === "section"
+
+  return <header className={`site-header shell-header--${shell.header.background} shell-header-text--${shell.header.textColor} shell-header-height--${headerHeight} shell-header-logo--${shell.header.logoSize}`}>
+    <div className="header-inner">
+      {snapshot && (
+        <button
+          type="button"
+          className="mobile-menu"
+          onClick={() => {
+            if (menuOpen) closeMenu();
+            else {
+              sampleMenuMotion(menuClosing);
+              setMenuClosing(false);
+              setMenuOpen(true);
+            }
+          }}
+          aria-expanded={homepage ? menuOpen : undefined}
+          aria-label={homepage && currentLanguage === "en" ? (menuOpen ? "Close menu" : "Open menu") : "فتح القائمة"}
+        >
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      )}
+      {snapshot ? (
+        <a className="header-logo" href={import.meta.env.BASE_URL} aria-label={homepage ? t("footer.backHome") : "العودة للرئيسية"} onClick={goHome}>
+          <div className="brand-mark brand-mark--compact">
+            <HeaderLogo key={logoUrl} url={logoUrl} />
+          </div>
+        </a>
+      ) : <span className="header-logo" aria-hidden="true" />}
+      <nav
+        ref={navRef}
+        className={`nav-links${menuOpen || menuClosing ? " nav-links--open" : ""}${menuClosing ? " nav-links--closing" : ""}`}
+        inert={menuClosing || undefined}
+        onAnimationEnd={menuClosing ? event => {
+          if (event.target === event.currentTarget && event.animationName === "hpcMobileMenuClose") setMenuClosing(false);
+        } : undefined}
+        aria-label={homepage && currentLanguage === "en" ? "Main navigation" : "التنقل الرئيسي"}
+      >{links.map((item) => { const href = !isHome && item.kind === "section"
   ? import.meta.env.BASE_URL + item.href
   : item.href; return <a ref={(node) => { itemRefs.current[item.href] = node; }} key={`${item.order}-${item.href}`} href={href}
 onClick={(event) => {
   if (item.kind !== "section") {
-    setMenuOpen(false);
+    closeMenu();
     return;
   }
   if (!isPlainClick(event)) return;
   event.preventDefault();
-  setMenuOpen(false);
+  closeMenu();
   goToSection(item);
 }}
+ aria-current={homepage && activeSection === item.href.replace(/^#/, "") ? "location" : undefined}
  className={isHome && activeSection === item.href.replace(/^#/, "") ? "active" : ""}>{item.label}</a>; })}
 {isHome && snapshot && indicator.width > 0 && (
   <span
     className="nav-indicator"
-    style={{
+    style={homepage ? {
+      left: 0,
+      top: 0,
+      width: indicator.width,
+      transform: `translate(${indicator.left}px, ${indicator.top}px)`,
+    } : {
       left: indicator.left,
       width: indicator.width,
       top: indicator.top,

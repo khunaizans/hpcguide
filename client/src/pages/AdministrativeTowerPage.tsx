@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { Image as ImageIcon } from "lucide-react";
-import { Trans, useTranslation } from "react-i18next";
+import { Image as ImageIcon, Maximize } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import VenueDetail, { VenueMap } from "./VenueDetail";
 import "./AdministrativeTowerPage.css";
 
@@ -10,7 +10,7 @@ const MEDIA = {
   planTwo: `${import.meta.env.BASE_URL}images/tower-plan-2.webp`,
 };
 
-function PlanImage({ src, label }: { src: string; label: string }) {
+function PlanImage({ src, label, heading }: { src: string; label: string; heading: string }) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -18,7 +18,7 @@ function PlanImage({ src, label }: { src: string; label: string }) {
 
   return (
     <>
-      <div className="venue-card tower-plan__media">
+      <div className="tower-plan__card">
         {failed ? (
           <div className="tower-plan__empty" role="status">
             <ImageIcon size={30} />
@@ -27,18 +27,24 @@ function PlanImage({ src, label }: { src: string; label: string }) {
           </div>
         ) : (
           <a
+            className="tower-plan__link"
             href={src}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t("venueGuide.floorPlans.openFull", { label })}
             title={t("venueGuide.floorPlans.viewFull", { label })}
             onClick={event => {
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !dialogRef.current?.showModal) return;
               event.preventDefault();
               setZoom(1);
-              dialogRef.current?.showModal();
+              dialogRef.current.showModal();
             }}
           >
-            <img src={src} alt={label} loading="lazy" onError={() => setFailed(true)} />
+            <img className="tower-plan__image" src={src} alt={label} width="614" height="768" loading="lazy" onError={() => setFailed(true)} />
+            <span className="tower-plan__caption">
+              <bdi>{heading}</bdi>
+              <Maximize size={19} aria-hidden="true" />
+            </span>
           </a>
         )}
       </div>
@@ -89,10 +95,10 @@ function PlanImage({ src, label }: { src: string; label: string }) {
 export default function AdministrativeTowerPage() {
   const { t } = useTranslation();
   const title = t("venueGuide.venues.administrative-tower.title");
-  const zoomHint = t("venueGuide.floorPlans.zoomHint");
 
   return (
     <VenueDetail
+      guide
       venue="administrative-tower"
       title={title}
       titleId="tower-page-title"
@@ -106,21 +112,17 @@ export default function AdministrativeTowerPage() {
         sectionLabel={t("venueGuide.venues.administrative-tower.mapSection")}
         frameTitle={t("venueGuide.venues.administrative-tower.mapTitle")}
       />
-      <section className="venue-section" aria-labelledby="tower-plans-title">
-        <div className="venue-section__inner">
-          <h2 id="tower-plans-title" className="venue-section__heading" data-venue-reveal>
-            <bdi>{t("venueGuide.floorPlans.heading")}</bdi>
-          </h2>
-          <div className="tower-plans">
-            <figure data-venue-reveal>
-              <div className="tower-plan__level" data-zoom-hint={zoomHint}><bdi><Trans t={t} i18nKey="venueGuide.floorPlans.groundHeading" components={{ accent: <span /> }} /></bdi></div>
-              <PlanImage src={MEDIA.planOne} label={t("venueGuide.floorPlans.ground")} />
-            </figure>
-            <figure data-venue-reveal>
-              <div className="tower-plan__level" data-zoom-hint={zoomHint}><bdi><Trans t={t} i18nKey="venueGuide.floorPlans.firstHeading" components={{ accent: <span /> }} /></bdi></div>
-              <PlanImage src={MEDIA.planTwo} label={t("venueGuide.floorPlans.first")} />
-            </figure>
-          </div>
+      <section className="venue-guide-section" aria-labelledby="tower-plans-title">
+        <h2 id="tower-plans-title" className="venue-guide-section__heading" data-venue-reveal>
+          <bdi>{t("venueGuide.floorPlans.heading")}</bdi>
+        </h2>
+        <div className="tower-plans">
+          <figure data-venue-reveal>
+            <PlanImage src={MEDIA.planOne} label={t("venueGuide.floorPlans.ground")} heading={t("venueGuide.floorPlans.groundHeading")} />
+          </figure>
+          <figure data-venue-reveal>
+            <PlanImage src={MEDIA.planTwo} label={t("venueGuide.floorPlans.first")} heading={t("venueGuide.floorPlans.firstHeading")} />
+          </figure>
         </div>
       </section>
     </VenueDetail>

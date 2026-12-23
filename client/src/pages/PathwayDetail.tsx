@@ -14,6 +14,7 @@ import ScientificDebatesDetail from "@/pages/ScientificDebatesDetail";
 import ClinicalSkillsDetail from "@/pages/ClinicalSkillsDetail";
 import ThreeMTDetail from "@/pages/ThreeMTDetail";
 import VisualResearchDetail from "@/pages/VisualResearchDetail";
+import "./TrackDetailRedesign.css";
 
 
 function DetailVisual({ tone, title }: { tone: string; title: string }) {

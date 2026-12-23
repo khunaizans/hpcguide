@@ -29,7 +29,10 @@ function FooterCredits() {
   );
 }
 
-export default function SiteFooter() {
+const conferencePortal = "https://hpcgate.ksau-hs.edu.sa/Home/Index";
+const conferenceCommunity = "https://chat.whatsapp.com/HXQhP4QKWGjKSLYh4JxITh";
+
+export default function SiteFooter({ homepage = false }: { homepage?: boolean }) {
   const { t, i18n } = useTranslation();
   const isEnglish = i18n.resolvedLanguage === "en";
 
@@ -38,7 +41,7 @@ export default function SiteFooter() {
 
   const { shell, customized } = snapshot;
 
-  if (!customized) {
+  if (!customized && !homepage) {
     return (
       <footer
         className={`site-footer${isEnglish ? " site-footer--english" : ""}`}
@@ -111,12 +114,83 @@ export default function SiteFooter() {
     ? footer.copyrightEn?.trim() || footer.copyright
     : footer.copyright;
 
+  if (homepage) {
+    const media = `${import.meta.env.BASE_URL}images/hpc-home/`;
+    const logoUrl = footer.logoUrl || defaultShell.footer.logoUrl;
+
+    return (
+      <footer className="home-footer" dir={isEnglish ? "ltr" : "rtl"}>
+        <div className="home-footer__inner">
+          <div className="home-footer__community">
+            <a href={import.meta.env.BASE_URL} className="home-footer__logo" aria-label={t("footer.backHome")}>
+              {logoUrl === defaultShell.footer.logoUrl ? (
+                <picture>
+                  <source media="(max-width: 760px)" srcSet={`${media}mobile-footer-logo.png`} />
+                  <img src={`${media}desktop-footer-logo.png`} width="220" height="220" alt={title} loading="lazy" />
+                </picture>
+              ) : <img src={logoUrl} width="220" height="220" alt={title} loading="lazy" />}
+            </a>
+            <h2>{t("homepage.communityHeading")}</h2>
+            <div className="home-footer__actions">
+              <a className="home-footer__portal" href={conferencePortal} target="_blank" rel="noopener noreferrer">
+                {t("homepage.portal")}
+                <img src={`${media}desktop-footer-portal-icon.svg`} alt="" />
+              </a>
+              <a className="home-footer__join" href={conferenceCommunity} target="_blank" rel="noopener noreferrer" aria-label={t("homepage.communityHeading")}>
+                {t("homepage.join")}
+                <img src={`${media}desktop-footer-join-icon.svg`} alt="" />
+              </a>
+            </div>
+            <p className="home-footer__description">{description}</p>
+            {links.length > 0 && (
+              <nav className="home-footer__links" aria-label={t("homepage.footerLinks")}>
+                {links.map(item => (
+                  <a key={`${item.order}-${item.label}`} href={item.href}>
+                    {isEnglish ? item.labelEn?.trim() || item.label : item.label}
+                  </a>
+                ))}
+              </nav>
+            )}
+            {partners.length > 0 && (
+              <div className="shell-footer-partners">
+                {partners.map(item => (
+                  <a key={`${item.order}-${item.name}`} href={item.href || "#"}>
+                    <img src={item.imageUrl} alt={isEnglish ? item.nameEn?.trim() || item.name : item.name} />
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+          {socials.length > 0 && (
+            <nav className="home-footer__socials" aria-label={t("homepage.follow")}>
+              {socials.map(item => {
+                const label = isEnglish ? item.labelEn?.trim() || item.label : item.label;
+                const icon = /linkedin\.com\//i.test(item.href) ? "linkedin"
+                  : /(?:x|twitter)\.com\//i.test(item.href) ? "x" : null;
+
+                return (
+                  <a key={`${item.order}-${item.label}`} href={item.href} aria-label={label} target="_blank" rel="noopener noreferrer">
+                    {icon ? <img src={`${media}desktop-footer-social-${icon}.svg`} alt="" /> : item.icon}
+                  </a>
+                );
+              })}
+            </nav>
+          )}
+          <div className="home-footer__base">
+            <div className="home-footer__copyright"><span>{title}</span> <span>{copyright}</span></div>
+            <FooterCredits />
+          </div>
+        </div>
+      </footer>
+    );
+  }
+
  const socialLinks = socials.length > 0 && (
   <div className="shell-footer-socials hpc-footer-socials">
 
     <a
       className="hpc-footer-heading hpc-footer-side-link--right"
-      href="https://hpcgate.ksau-hs.edu.sa/Home/Index"
+      href={conferencePortal}
       target="_blank"
       rel="noopener noreferrer"
     >
@@ -151,7 +225,7 @@ export default function SiteFooter() {
 
     <a
       className="hpc-footer-heading hpc-footer-side-link--left"
-      href="https://chat.whatsapp.com/HXQhP4QKWGjKSLYh4JxITh"
+      href={conferenceCommunity}
       target="_blank"
       rel="noopener noreferrer"
     >

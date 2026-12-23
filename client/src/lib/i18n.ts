@@ -17,6 +17,15 @@ function getSavedLanguage(): Language {
 const resources = {
   ar: {
     translation: {
+      homepage: {
+        identity: "هوية المؤتمر",
+        trackDetails: "التفاصيل",
+        communityHeading: "انضم إلى مجتمع المؤتمر",
+        portal: "بوابة المؤتمر",
+        join: "انضم",
+        follow: "تابعنا",
+        footerLinks: "روابط التذييل",
+      },
       chatbotContact: {
         email: "الإيميل",
         subject: "استفسار بخصوص مسارات HPC",
@@ -53,6 +62,9 @@ const resources = {
           heading: "موقع",
           label: "الموقع على الخريطة",
           open: "افتح في خرائط Google",
+          address: "جامعة الملك سعود بن عبدالعزيز للعلوم الصحية، الرياض",
+          preview: "اعرض موقع {{venue}} على الخريطة التفاعلية",
+          close: "إغلاق الخريطة",
         },
         details: {
           label: "في هذا الموقع",
@@ -61,8 +73,8 @@ const resources = {
         },
         floorPlans: {
           heading: "مخطط المبنى",
-          groundHeading: "الدور <accent>الأرضي</accent>",
-          firstHeading: "الدور <accent>الأول</accent>",
+          groundHeading: "الدور الأرضي",
+          firstHeading: "الدور الأول",
           ground: "مخطط الدور الأرضي",
           first: "مخطط الدور الأول",
           zoomHint: "اضغط للتكبير",
@@ -91,9 +103,9 @@ const resources = {
           "clinical-simulation-center": {
             title: "مركز المحاكاة السريرية",
             heroDescription: "اكتشف مركز المحاكاة السريرية وموقعه داخل المدينة الجامعية، وتعرّف على تفاصيل المبنى لتسهيل وصولك وتنقلك خلال المؤتمر.",
-            imageAlt: "مبنى الدراسات العليا",
+            imageAlt: "مركز المحاكاة السريرية",
             mapSection: "موقع مركز المحاكاة السريرية",
-            mapTitle: "خريطة مبنى الدراسات العليا",
+            mapTitle: "خريطة مركز المحاكاة السريرية",
           },
         },
       },
@@ -119,6 +131,15 @@ const resources = {
   },
   en: {
     translation: {
+      homepage: {
+        identity: "Conference Identity",
+        trackDetails: "Details",
+        communityHeading: "Join the Conference Community",
+        portal: "Conference Portal",
+        join: "Join",
+        follow: "Follow Us",
+        footerLinks: "Footer links",
+      },
       chatbotContact: {
         email: "Email",
         subject: "HPC Tracks Inquiry",
@@ -682,6 +703,9 @@ const resources = {
           heading: "Location of the",
           label: "Location on the Map",
           open: "Open in Google Maps",
+          address: "King Saud bin Abdulaziz University for Health Sciences, Riyadh",
+          preview: "Show {{venue}} on the interactive map",
+          close: "Close the map",
         },
         details: {
           label: "At This Location",
@@ -690,8 +714,8 @@ const resources = {
         },
         floorPlans: {
           heading: "Building Floor Plans",
-          groundHeading: "<accent>Ground</accent> Floor",
-          firstHeading: "<accent>First</accent> Floor",
+          groundHeading: "Ground Floor",
+          firstHeading: "First Floor",
           ground: "Ground floor plan",
           first: "First floor plan",
           zoomHint: "Click to zoom in",
@@ -752,8 +776,8 @@ const resources = {
         title: "Health Professions Conference",
         description: "We come together to turn knowledge into impact.",
         credits: "Produced and Supervised by:",
-        names1: "Abdulilah Al-Huwaishel, Sarah Al-Qusair",
-        names2: "Sulaiman Al-Khunaizan, Rahaf Al-Harbi, Dana Al-Otaibi",
+        names1: "Abdulelah Alhawashal, Sara Alqasair",
+        names2: "Sulaiman Alkhunaizan, Rahaf Alharbi, Danah Alotaibi",
         backHome: "Back to Home",
       },
     },

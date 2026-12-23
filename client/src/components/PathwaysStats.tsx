@@ -59,18 +59,29 @@ type Props = {
 };
 
 
+const formatStat = new Intl.NumberFormat("en-US");
+
 function AnimatedStatNumber({ value }: { value: number }) {
-  const [displayed, setDisplayed] = useState(() =>
+  const [initialValue] = useState(() =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ? value : 0
   );
   const numberRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const card = numberRef.current?.closest(".pathways-stat-card");
+    const number = numberRef.current;
+    if (!number) return;
+    const card = number.closest(".pathways-stat-card");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let observer: IntersectionObserver | null = null;
     let frame = 0;
     let active = false;
+    let displayed: number | undefined;
+
+    const paint = (next: number) => {
+      if (next === displayed) return;
+      displayed = next;
+      number.textContent = formatStat.format(next);
+    };
 
     const stop = () => {
       cancelAnimationFrame(frame);
@@ -83,7 +94,7 @@ function AnimatedStatNumber({ value }: { value: number }) {
       const animate = (time: number) => {
         startTime ??= time;
         const progress = Math.min((time - startTime) / 1600, 1);
-        setDisplayed(Math.round(value * (1 - (1 - progress) ** 3)));
+        paint(Math.round(value * (1 - (1 - progress) ** 3)));
         if (progress < 1) frame = requestAnimationFrame(animate);
       };
       frame = requestAnimationFrame(animate);
@@ -93,11 +104,11 @@ function AnimatedStatNumber({ value }: { value: number }) {
       observer?.disconnect();
       stop();
       if (motion.matches || !card || typeof IntersectionObserver !== "function") {
-        setDisplayed(value);
+        paint(value);
         return;
       }
 
-      setDisplayed(0);
+      paint(0);
       // The gap between thresholds absorbs the existing card reveal offset.
       observer = new IntersectionObserver(entries => {
         if (motion.matches) return;
@@ -105,7 +116,7 @@ function AnimatedStatNumber({ value }: { value: number }) {
         if (!entry) return;
         if (active && entry.intersectionRatio <= 0.02) {
           stop();
-          setDisplayed(0);
+          paint(0);
         } else if (!active && entry.intersectionRatio >= 0.35) {
           start();
         }
@@ -124,7 +135,7 @@ function AnimatedStatNumber({ value }: { value: number }) {
 
   return (
     <strong ref={numberRef}>
-      {displayed.toLocaleString("en-US")}
+      {formatStat.format(initialValue)}
     </strong>
   );
 }

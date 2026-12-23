@@ -7,6 +7,7 @@ export default function GraduateStudiesPage() {
 
   return (
     <VenueDetail
+      guide
       venue="postgraduate-studies"
       title={title}
       titleId="graduate-page-title"

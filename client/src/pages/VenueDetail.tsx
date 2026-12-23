@@ -1,10 +1,13 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, ExternalLink, MapPin } from "lucide-react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import "./VenueDetail.css";
+import "./VenueGuide.css";
+
+const locationIcon = `${import.meta.env.BASE_URL}images/nearby-map_c38385fb.png`;
 
 type VenueDetailProps = {
   venue: string;
@@ -15,6 +18,8 @@ type VenueDetailProps = {
   imageAlt: string;
   backLabel?: string;
   eyebrow?: string;
+  guide?: boolean;
+  illustrated?: boolean;
   children: ReactNode;
 };
 
@@ -27,12 +32,16 @@ export default function VenueDetail({
   imageAlt,
   backLabel,
   eyebrow,
+  guide = false,
+  illustrated = false,
   children,
 }: VenueDetailProps) {
   const { t, i18n } = useTranslation();
   const isEnglish = i18n.resolvedLanguage === "en";
   const BackArrow = isEnglish ? ArrowLeft : ArrowRight;
   const mainRef = useRef<HTMLElement>(null);
+  const heroClass = guide ? "venue-guide-hero" : "venue-hero";
+  const label = eyebrow ?? (guide ? t("navigation.venue") : undefined);
 
   useLayoutEffect(() => {
     const elements = mainRef.current?.querySelectorAll("[data-venue-reveal]");
@@ -61,33 +70,48 @@ export default function VenueDetail({
     };
   }, [venue]);
 
+  const heroCopy = (
+    <div className={`${heroClass}__copy`} data-venue-reveal>
+      <Link className={`detail-back ${heroClass}__back`} href="/#resources">
+        <BackArrow size={16} aria-hidden="true" />
+        <bdi>{backLabel ?? t("venueGuide.back")}</bdi>
+      </Link>
+      {label && <p className={`${heroClass}__eyebrow`}><bdi>{label}</bdi></p>}
+      <h1 id={titleId}><bdi>{title}</bdi></h1>
+      <p className={`${heroClass}__description`}><bdi>{description}</bdi></p>
+    </div>
+  );
+
   return (
     <>
       <main
         ref={mainRef}
-        className="venue-detail"
+        className={guide ? "venue-guide" : "venue-detail"}
         data-venue={venue}
         dir={isEnglish ? "ltr" : "rtl"}
         lang={isEnglish ? "en" : "ar"}
       >
-        <SiteHeader />
-        <section className="venue-hero" aria-labelledby={titleId}>
-          <div className="venue-hero__media">
-            <img src={image} alt={imageAlt} />
+        {guide ? (
+          <div className="home-page venue-guide__header">
+            <SiteHeader homepage />
           </div>
-          <div className="venue-hero__copy" data-venue-reveal>
-            <Link className="detail-back venue-hero__back" href="/#resources">
-              <BackArrow size={16} />
-              <bdi>{backLabel ?? t("venueGuide.back")}</bdi>
-            </Link>
-            {eyebrow && <p className="venue-hero__eyebrow"><bdi>{eyebrow}</bdi></p>}
-            <h1 id={titleId}><bdi>{title}</bdi></h1>
-            <p className="venue-hero__description"><bdi>{description}</bdi></p>
-          </div>
+        ) : <SiteHeader />}
+        <section className={heroClass} aria-labelledby={titleId}>
+          {!illustrated && (
+            <div className={`${heroClass}__media`}>
+              <img src={image} alt={imageAlt} />
+            </div>
+          )}
+          {guide ? (
+            <div className="venue-guide-hero__inner">
+              {illustrated && <img className="venue-guide-hero__illustration" src={image} alt="" />}
+              {heroCopy}
+            </div>
+          ) : heroCopy}
         </section>
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter homepage={guide} />
     </>
   );
 }
@@ -100,41 +124,65 @@ type VenueMapProps = {
 };
 
 export function VenueMap({ venueName, query, sectionLabel, frameTitle }: VenueMapProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const encodedQuery = encodeURIComponent(query);
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
+  const MapArrow = i18n.resolvedLanguage === "en" ? ArrowUpRight : ArrowUpLeft;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [mapRequested, setMapRequested] = useState(false);
+
+  function openMap() {
+    const dialog = dialogRef.current;
+    if (!dialog?.showModal) {
+      window.open(mapsUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    setMapRequested(true);
+    dialog.showModal();
+  }
 
   return (
-    <section className="venue-section" aria-label={sectionLabel}>
-      <div className="venue-section__inner">
-        <h2 className="venue-section__heading" data-venue-reveal>
-          <bdi>{t("venueGuide.map.heading")} <span>{venueName}</span></bdi>
-        </h2>
-        <div data-venue-reveal>
-          <div className="venue-card venue-map">
-            <div className="venue-map__header">
-              <div className="venue-map__label">
-                <MapPin size={20} />
-                <bdi>{t("venueGuide.map.label")}</bdi>
-              </div>
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodedQuery}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <bdi>{t("venueGuide.map.open")}</bdi>
-                <ExternalLink size={17} />
-              </a>
-            </div>
-            <iframe
-              src={`https://www.google.com/maps?q=${encodedQuery}&z=17&output=embed`}
-              title={frameTitle}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-            />
-          </div>
-        </div>
+    <section className="venue-guide-section" aria-label={sectionLabel}>
+      <h2 className="venue-guide-section__heading" data-venue-reveal>
+        <bdi>{t("venueGuide.map.heading")} {venueName}</bdi>
+      </h2>
+      <div className="venue-guide-map" data-venue-reveal>
+        <button
+          type="button"
+          className="venue-guide-map__preview"
+          aria-haspopup="dialog"
+          aria-label={t("venueGuide.map.preview", { venue: venueName })}
+          onClick={openMap}
+        >
+          <img src={locationIcon} alt="" width="74" height="74" />
+          <span>
+            <strong>{venueName}</strong>
+            <small>{t("venueGuide.map.address")}</small>
+          </span>
+        </button>
+        <a className="venue-guide-map__link" href={mapsUrl} target="_blank" rel="noopener noreferrer">
+          <bdi>{t("venueGuide.map.open")}</bdi>
+          <MapArrow size={17} aria-hidden="true" />
+        </a>
       </div>
+      <dialog ref={dialogRef} className="venue-guide-map__dialog" aria-label={frameTitle}>
+        <div className="venue-guide-map__dialog-header">
+          <strong>{venueName}</strong>
+          <button type="button" aria-label={t("venueGuide.map.close")} onClick={() => dialogRef.current?.close()}>
+            <X size={23} aria-hidden="true" />
+          </button>
+        </div>
+        {mapRequested && (
+          <iframe
+            src={`https://www.google.com/maps?q=${encodedQuery}&z=17&output=embed`}
+            title={frameTitle}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
+        )}
+      </dialog>
     </section>
   );
 }

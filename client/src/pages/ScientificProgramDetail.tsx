@@ -1,14 +1,13 @@
 import { useTranslation } from "react-i18next";
 import "./ScientificProgramDetail.css";
 import PathwayName from "@/components/PathwayName";
-import { getMediaUrl } from "@/lib/mediaUrl";
 import LockedRegistrationAction from "@/components/LockedRegistrationAction";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 
-import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import TrackDetailHeader from "./TrackDetailHeader";
 
 import {
   loadPublishedRoute,
@@ -118,16 +117,16 @@ const heroImageSrc = (() => {
 
   if (route === undefined) {
     return (
-      <main className="scientific-program-page" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
-        <SiteHeader />
+      <main className="scientific-program-page track-detail-redesign" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
+        <TrackDetailHeader />
         <div className="cms-content-placeholder" aria-busy="true" />
       </main>
     );
   }
 
   return (<>
-    <main className="scientific-program-page" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
-      <SiteHeader />
+    <main className="scientific-program-page track-detail-redesign" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
+      <TrackDetailHeader />
 
       <section className="scientific-program-hero">
 
@@ -158,14 +157,14 @@ const heroImageSrc = (() => {
   <div className="scientific-program-board-container">
 
     {/* المحاضرات والجلسات النقاشية */}
-    <div className="scientific-program-lecture-card">
-      <h2 style={englishText}>
+    <div className="scientific-program-lecture-card track-detail-topic">
+      <p className="track-detail-section-label" style={englishText}>
         {localize(lectures?.title || "المحاضرات والجلسات النقاشية")}
-      </h2>
-
-      <p style={englishText} className="scientific-program-card-subtitle">
-        {localize(lectures?.subtitle || "تبادل المعرفة والخبرات الصحية")}
       </p>
+
+      <h2 style={englishText}>
+        {localize(lectures?.subtitle || "تبادل المعرفة والخبرات الصحية")}
+      </h2>
 
       <p style={englishText} className="scientific-program-card-description">
         {localize(lectures?.description ||
@@ -173,15 +172,13 @@ const heroImageSrc = (() => {
       </p>
     </div>
 
-    <div className="scientific-program-bottom-cards">
-
       {/* ورش العمل - اليمين */}
-      <div className="scientific-program-workshop-card">
-        <h2 style={englishText}>{localize(workshops?.title || "ورش العمل")}</h2>
+      <div className="scientific-program-workshop-card track-detail-topic">
+        <p className="track-detail-section-label" style={englishText}>{localize(workshops?.title || "ورش العمل")}</p>
 
-        <p style={englishText} className="scientific-program-card-subtitle">
+        <h2 style={englishText}>
           {localize(workshops?.subtitle || "تطبيق المعرفة وتطوير المهارات")}
-        </p>
+        </h2>
 
         <p style={englishText} className="scientific-program-card-description">
           {localize(workshops?.description ||
@@ -191,16 +188,7 @@ const heroImageSrc = (() => {
 
       {/* التسجيل - اليسار */}
 
-<div className="scientific-program-registration-card">
-
-<div className="scientific-registration-top">
-  <strong>01</strong>
-</div>
-
-
-  <div className="scientific-registration-icon">
-    <Sparkles size={26} />
-  </div>
+<div className="scientific-program-registration-card track-detail-registration">
 
   <h2 style={englishText}>{localize("مهتم بالمشاركة؟")}</h2>
 
@@ -212,13 +200,12 @@ const heroImageSrc = (() => {
 </div>
 
 
-    </div>
   </div>
 </section>
 
 
     </main>
-    <SiteFooter />
+    <SiteFooter homepage />
     </>
   );
 }

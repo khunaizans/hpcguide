@@ -1,0 +1,491 @@
+.venue-guide {
+  --venue-navy: #1b2e40;
+  --venue-blue: #405497;
+  --venue-green: #bde8a9;
+  --venue-purple: #914de6;
+  --venue-gutter: clamp(24px, 6.667vw, 96px);
+  --venue-width: min(1248px, calc(100% - 2 * var(--venue-gutter)));
+  --venue-section-space: 128px;
+  padding-block-end: var(--venue-section-space);
+  background: #fff;
+  color: var(--venue-navy);
+  font-family: "Thmanyah Sans", Tahoma, Arial, sans-serif;
+  text-align: start;
+}
+
+.venue-guide__header {
+  height: 104px;
+}
+
+.venue-guide__header:has(.shell-header-height--compact) {
+  height: 90px;
+}
+
+.venue-guide .venue-guide__header .site-header .nav-links a[href$="#resources"] {
+  border-radius: 999px;
+  background: var(--venue-navy);
+  color: #fff;
+}
+
+.venue-guide-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: 576px;
+  padding-block: 64px;
+  overflow: hidden;
+  background: var(--venue-navy);
+  color: #fff;
+}
+
+.venue-guide-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(to right, var(--venue-green), #39b6bd, var(--venue-purple));
+  pointer-events: none;
+}
+
+.venue-guide-hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.venue-guide-hero__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center var(--venue-photo-position, center);
+}
+
+.venue-guide-hero__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 48%, var(--venue-navy)),
+    linear-gradient(to left, rgb(27 46 64 / 88%), rgb(27 46 64 / 10%));
+}
+
+.venue-guide[dir="ltr"] .venue-guide-hero__media::after {
+  transform: scaleX(-1);
+}
+
+.venue-guide[data-venue="administrative-tower"] {
+  --venue-photo-position: 45%;
+}
+
+.venue-guide[data-venue="postgraduate-studies"] {
+  --venue-photo-position: 60%;
+}
+
+.venue-guide[data-venue="clinical-simulation-center"] {
+  --venue-photo-position: 71%;
+}
+
+.venue-guide-hero__inner,
+.venue-guide-section {
+  width: var(--venue-width);
+  margin-inline: auto;
+}
+
+.venue-guide-hero__inner {
+  position: relative;
+}
+
+.venue-guide-hero__copy {
+  width: min(100%, 724px);
+}
+
+.venue-guide-hero__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 43px;
+  margin-block-end: 21px;
+  padding: 5px 18px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color 180ms ease;
+}
+
+.venue-guide-hero__back:hover {
+  background: rgb(255 255 255 / 20%);
+}
+
+.venue-guide-hero__eyebrow {
+  margin: 0 0 2px;
+  color: var(--venue-green);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.venue-guide-hero h1 {
+  margin: 0 0 14px;
+  font-size: clamp(38px, 3.75vw, 54px);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.venue-guide-hero__description {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.85;
+}
+
+.venue-guide[data-venue="nearby-facilities"] .venue-guide-hero {
+  background: linear-gradient(var(--venue-navy), var(--venue-blue));
+}
+
+.venue-guide-hero__illustration {
+  position: absolute;
+  inset-inline-end: -18px;
+  inset-block-end: -24px;
+  display: block;
+  width: min(27%, 306px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.venue-guide[data-venue="nearby-facilities"] .venue-guide-hero__copy {
+  max-width: min(100%, max(69%, 320px));
+}
+
+.venue-guide-hero + .venue-guide-section {
+  padding-block-start: var(--venue-section-space);
+}
+
+.venue-guide-section + .venue-guide-section {
+  margin-block-start: 86px;
+}
+
+.venue-guide-section__heading {
+  margin: 0 0 28px;
+  font-size: clamp(34px, 3.35vw, 48px);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.venue-guide-section__label {
+  margin: 0 0 10px;
+  color: var(--venue-purple);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.venue-guide-section__label + .venue-guide-section__heading {
+  margin-block-end: 10px;
+}
+
+.venue-guide-section__description {
+  margin: 0 0 32px;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.venue-guide-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.venue-guide-highlight {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 96px;
+  padding: 20px 24px;
+  border-radius: 20px;
+  background: var(--venue-navy);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.venue-guide-highlight img {
+  width: 38px;
+  height: auto;
+  flex: none;
+  filter: brightness(0) invert(1);
+}
+
+.venue-guide-map {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 142px;
+  padding: 24px 40px;
+  border-radius: 20px;
+  background: var(--venue-navy);
+  color: #fff;
+}
+
+.venue-guide-map__preview {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 16px;
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.venue-guide-map__preview img {
+  width: 74px;
+  height: 74px;
+  flex: none;
+  transition: transform 180ms ease;
+}
+
+.venue-guide-map__preview:hover img {
+  transform: scale(1.06);
+}
+
+.venue-guide-map__preview :is(strong, small) {
+  display: block;
+}
+
+.venue-guide-map__preview strong {
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.venue-guide-map__preview small {
+  color: #d4dce5;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.venue-guide-map__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex: none;
+  min-width: 236px;
+  min-height: 56px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: var(--venue-green);
+  color: var(--venue-navy);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 180ms ease;
+}
+
+.venue-guide-map__link:hover {
+  background: #d1f0c3;
+}
+
+.venue-guide :is(section, dialog) :is(a, button):focus-visible {
+  outline: 2px solid #914de6;
+  outline-offset: 3px;
+}
+
+.venue-guide-map__dialog {
+  width: min(880px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 20px;
+  background: var(--venue-navy);
+  color: #fff;
+}
+
+.venue-guide-map__dialog::backdrop {
+  background: rgb(27 46 64 / 75%);
+}
+
+.venue-guide-map__dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+}
+
+.venue-guide-map__dialog-header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  cursor: pointer;
+}
+
+.venue-guide-map__dialog iframe {
+  display: block;
+  width: 100%;
+  height: min(60vh, 540px);
+  border: 0;
+  background: #fff;
+}
+
+.venue-guide .hpc-scroll-reveal {
+  transform: translateY(24px);
+  filter: none;
+  transition: opacity 600ms ease, transform 600ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.venue-guide .hpc-scroll-reveal:is(.hpc-in-view, :focus-within) {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .venue-guide-hero__media {
+    animation: venue-hero-fade-in 650ms ease both;
+  }
+
+  .venue-guide-highlights > :nth-child(2).hpc-in-view {
+    transition-delay: 80ms;
+  }
+
+  .venue-guide-highlights > :nth-child(3).hpc-in-view {
+    transition-delay: 160ms;
+  }
+}
+
+@keyframes venue-hero-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 900px) {
+  .venue-guide__header,
+  .venue-guide__header:has(.shell-header-height--compact) {
+    height: 80px;
+  }
+}
+
+@media (max-width: 760px) {
+  .venue-guide {
+    --venue-gutter: 20px;
+    --venue-section-space: 64px;
+  }
+
+  .venue-guide-hero {
+    min-height: 499px;
+    padding-block: 24px 43px;
+  }
+
+  .venue-guide-hero__media {
+    height: 330px;
+  }
+
+  .venue-guide-hero__media::after {
+    background: linear-gradient(to bottom, rgb(27 46 64 / 8%), rgb(27 46 64 / 35%) 56%, var(--venue-navy));
+  }
+
+  .venue-guide-hero h1 {
+    font-size: 30px;
+  }
+
+  .venue-guide-hero__back {
+    background: rgb(27 46 64 / 62%);
+  }
+
+  .venue-guide-hero__back:hover {
+    background: rgb(27 46 64 / 78%);
+  }
+
+  .venue-guide-hero__description {
+    font-size: 17px;
+    line-height: 1.88;
+  }
+
+  .venue-guide[data-venue="nearby-facilities"] .venue-guide-hero {
+    min-height: 508px;
+  }
+
+  .venue-guide-hero__illustration {
+    position: static;
+    width: 172px;
+    margin-block-end: 26px;
+    margin-inline-start: -13px;
+  }
+
+  .venue-guide[data-venue="nearby-facilities"] .venue-guide-hero__copy {
+    max-width: none;
+  }
+
+  .venue-guide[data-venue="nearby-facilities"] .venue-guide-hero__description,
+  .venue-guide-section__description {
+    font-size: 16px;
+  }
+
+  .venue-guide-section + .venue-guide-section {
+    margin-block-start: 48px;
+  }
+
+  .venue-guide-section__heading {
+    font-size: 30px;
+  }
+
+  .venue-guide-map {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 48px;
+    padding: 24px;
+  }
+
+  .venue-guide-map__preview {
+    min-height: 92px;
+    gap: 12px;
+  }
+
+  .venue-guide-map__preview strong {
+    font-size: 22px;
+  }
+
+  .venue-guide-map__preview small {
+    font-size: 15px;
+    line-height: 1.87;
+  }
+
+  .venue-guide-map__link {
+    min-width: 0;
+  }
+
+  .venue-guide-highlights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .venue-guide-highlight {
+    min-height: 82px;
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .venue-guide .hpc-scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
