@@ -1,8 +1,7 @@
-import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
+import TrackDetailLayout, { TrackParticipation } from "./TrackDetailLayout";
 import PathwayName from "@/components/PathwayName";
 import { getMediaUrl } from "@/lib/mediaUrl";
-import LockedRegistrationAction from "@/components/LockedRegistrationAction";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import {
@@ -13,10 +12,7 @@ import {
 
 import { getPathway } from "@/lib/pathways";
 
-import SiteHeader from "@/components/SiteHeader";
-import SiteFooter from "@/components/SiteFooter";
 import "./PosterOralDetail.css";
-import { Sparkles, ExternalLink, ArrowLeft, ArrowRight } from "lucide-react";
 
 
 type PosterTimelineEvent = {
@@ -192,164 +188,35 @@ const participationRequirements = [
   .filter((item) => item.visible)
   .sort((a, b) => a.order - b.order);
 
-
-
-useEffect(() => {
-  const cards = document.querySelectorAll(
-  ".poster-oral-page .poster-oral-requirements-heading h2, " +
-  ".poster-oral-page .poster-oral-requirement, " +
-  ".poster-oral-page .poster-oral-registration"
-);
-  if (!("IntersectionObserver" in window)) {
-    cards.forEach((card) => card.classList.add("is-visible"));
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.15 }
-  );
-
-  cards.forEach((card) => observer.observe(card));
-
-  return () => observer.disconnect();
-}, [route]);
-
-
-
 const posterImage =
   (route ? routeToPathway(route).image : null) ||
   getPathway("posters-research")?.image;
 
 const posterImageSrc = getMediaUrl(posterImage);
 
-
   if (route === undefined) {
-    return (
-      <main className="poster-oral-page" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
-        <SiteHeader />
-        <div className="cms-content-placeholder" aria-busy="true" />
-      </main>
-    );
+    return <TrackDetailLayout isEnglish={isEnglish} accent="#ffd067" />;
   }
 
-  return (<>
-    <main className="poster-oral-page" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
-      <SiteHeader />
-
-
-
-
-<section className="poster-oral-hero">
-  <div className="poster-oral-hero-image" aria-hidden="true">
-    {posterImageSrc && (
-      <img src={posterImageSrc} alt="" />
-    )}
-  </div>
-
-  <div className="poster-oral-hero-content">
-
-<Link
-  href="/#pathways"
-  className="detail-back hpc-pathways-back"
->
-  {isEnglish ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
-  {localize("الرجوع إلى المسارات")}
-</Link>
-
-<span
-  className="poster-oral-eyebrow"
-  style={{ color: "#FFFFFF" }}
->{localize("المسار 02")}</span>
-
-
-    <h1><PathwayName slug="posters-research">
-      {route?.title || "مسار الملصقات والعروض الشفهية"}
-    </PathwayName></h1>
-
-    <p className="poster-oral-description">
-      {localize(route?.details || route?.description || "")}
-    </p>
-  </div>
-
-  <div className="poster-oral-visual" aria-hidden="true">
-    <div className="poster-oral-orbit" />
-    <div className="poster-oral-visual-core">
-      RESEARCH
-    </div>
-  </div>
-</section>
-
-
-<section
-  className="poster-oral-timeline"
-  aria-labelledby="poster-timeline-title"
->
-  <div className="poster-oral-timeline-heading">
-    <span>{localize("رحلة المشاركة")}</span>
-    <h2 id="poster-timeline-title">{localize("الخط الزمني")}</h2>
-  </div>
-<div className="poster-oral-timeline-main">
-
-  {timelineEvents.length > 0 ? (
-    <PosterTimeline events={timelineEvents.map(event => ({ ...event, date: localizeDate(event.date), title: localize(event.title) }))} />
-  ) : (
-    <p>{localize("سيتم عرض المواعيد بعد نشرها من لوحة Admin.")}</p>
-  )}
-<section className="poster-oral-requirements">
-  <div className="poster-oral-requirements-heading">
-    <span>{localize("قبل المشاركة")}</span>
-    <h2>{localize("شروط التسجيل")}</h2>
-  </div>
-
-  {participationRequirements.length > 0 ? (
-
-<ol className="poster-oral-requirements-list">
-  {participationRequirements.map((item, index) => (
-    <li
-      key={item.id}
-      className="poster-oral-requirement"
+  return (
+    <TrackDetailLayout
+      isEnglish={isEnglish}
+      accent="#ffd067"
+      hero={{
+        title: <PathwayName slug="posters-research">{route?.title || "مسار الملصقات والعروض الشفهية"}</PathwayName>,
+        description: localize(route?.details || route?.description || ""),
+        image: posterImageSrc,
+        label: localize("المسار 02"),
+        backLabel: localize("الرجوع إلى المسارات"),
+      }}
     >
-      <span className="poster-oral-requirement-number">
-        {String(index + 1).padStart(2, "0")}
-      </span>
-      <p>{localize(item.text)}</p>
-    </li>
-  ))}
-</ol>
-  ) : (
-    <p>{localize("سيتم عرض شروط المشاركة بعد نشرها من لوحة Admin.")}</p>
-  )}
-</section>
-</div>
-<aside className="research-cta poster-oral-registration">
-
-  <span className="research-cta__number">
-    02 <i></i>
-  </span>
-
-  <div className="research-cta__icon">
-    <Sparkles size={20} />
-  </div>
-
-  <h2>{localize("مهتم بالمشاركة؟")}</h2>
-
-  <p>{localize("سجل الآن")}</p>
-
- <LockedRegistrationAction />
-</aside>
-
-</section>
-
-
-    </main>
-    <SiteFooter />
-    </>
+      <TrackParticipation
+        timeline={timelineEvents.length > 0 ? (
+          <PosterTimeline events={timelineEvents.map(event => ({ ...event, date: localizeDate(event.date), title: localize(event.title) }))} />
+        ) : null}
+        requirements={participationRequirements}
+        localize={localize}
+      />
+    </TrackDetailLayout>
   );
 }

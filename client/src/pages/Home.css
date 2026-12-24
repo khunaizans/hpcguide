@@ -200,6 +200,9 @@ main.home-page > section:is(#about, #resources) {
 .home-page .home-identity .home-section-description {
   font-size: 21px;
   line-height: 1.95;
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-character;
 }
 
 .home-page .home-identity__slogan {
@@ -271,6 +274,18 @@ main.home-page > section#strategic-goals {
   font-size: 19px;
   font-weight: 500;
   line-height: 1.6;
+}
+
+@media (min-width: 761px) {
+  .home-page .strategic-goals-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .home-page .strategic-goals-grid > .strategic-goal { grid-column: auto / span 2; }
+  .home-page .strategic-goals-grid > .strategic-goal:nth-child(n+5) { grid-row: 2; }
+  .home-page .strategic-goals-grid > .strategic-goal:nth-child(5) { grid-column-start: 2; }
+  .home-page .strategic-goals-grid > .strategic-goal:nth-child(6) { grid-column-start: 4; }
+  .home-page .strategic-goals-grid > .strategic-goal:nth-child(7) { grid-column-start: 6; }
 }
 
 .home-page .home-exhibition {
@@ -613,6 +628,8 @@ main.home-page > section#strategic-goals {
 
 .home-footer__portal { flex: 1; color: var(--home-navy); background: #fff; }
 .home-footer__join { min-width: 127px; background: var(--home-purple); color: #fff; font-weight: 700; }
+.home-footer__actions .home-footer__join { justify-content: center; gap: 8px; padding-inline: 12px; }
+.home-footer__join img { flex: none; width: 30px; height: 30px; }
 .home-footer__description { margin: 12px 0 0; }
 .home-footer__links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
 .home-footer__links a { color: inherit; text-decoration: underline; }
@@ -630,7 +647,7 @@ main.home-page > section#strategic-goals {
 }
 
 .home-footer__socials img { width: 100%; height: auto; }
-.home-footer__socials a:has(img) { background: transparent; }
+.home-footer__socials a[data-social-icon] { background: transparent; }
 
 .home-footer__base {
   display: flex;
@@ -682,6 +699,26 @@ main.home-page > section#strategic-goals {
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .home-page .home-venue-card__link:hover .home-venue-card__photo img { transform: scale(1.06); }
+}
+
+@supports not (translate: 0 1px) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home-page :is(.home-identity, .home-tracks, .home-venue) .home-reveal:not([data-reveal="instant"]):not([data-header-entrance]),
+    .home-page .strategic-goal[data-reveal-progress]:not([data-reveal="instant"]) {
+      transition-property: opacity, transform, filter;
+    }
+
+    .home-page .strategic-goals-title[data-reveal-progress]:not([data-reveal="instant"]) {
+      transition-property: opacity, transform;
+    }
+
+    .home-page :is(.home-identity, .home-tracks, .home-venue) .home-reveal[data-reveal="pending"] {
+      transform: translateY(65px);
+    }
+
+    .home-page .strategic-goals-title[data-reveal="pending"] { transform: translateY(30px); }
+    .home-page .strategic-goal[data-reveal="pending"] { transform: translateY(25px); }
+  }
 }
 
 @media (max-width: 900px) {
@@ -764,6 +801,12 @@ main.home-page > section#strategic-goals {
 
   .home-page .section-heading .home-section-description { font-size: 17px; }
   .home-page .home-identity__card { padding: 22px; }
+  .home-page .home-identity__card p {
+    text-align: justify;
+    text-align-last: start;
+    text-justify: inter-character;
+    overflow-wrap: break-word;
+  }
   .home-page .strategic-goals-title { margin-bottom: 24px; }
   .home-page .strategic-goals-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 
@@ -793,6 +836,16 @@ main.home-page > section#strategic-goals {
   .home-page .home-track-card .pathway-image-wrap { aspect-ratio: 16 / 9; }
   .home-page .home-venue__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
   .home-page .home-venue-card { border-radius: 14px; }
+
+  /* Crop the transparent corners built into the mobile photo exports. */
+  .home-page .home-venue-card__photo[data-crop-mobile] { position: relative; }
+  .home-page .home-venue-card__photo[data-crop-mobile] picture {
+    position: absolute;
+    inset: -4%;
+    width: auto;
+    height: auto;
+  }
+
   .home-page .home-venue-card__body { min-height: 68px; padding: 10px 13px; }
   .home-page .home-venue-card__body h3 { font-size: 16px; }
 

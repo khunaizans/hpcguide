@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
+import { createIntersectionObserver } from "@/lib/browserCompat";
 import PathwayName from "@/components/PathwayName";
 import LockedRegistrationAction from "@/components/LockedRegistrationAction";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -88,6 +89,7 @@ if (isMobile) {
   return (
     <ol
       className="research-timeline"
+      data-timeline-active={visibleCount > 0 ? "" : undefined}
       style={{
         "--research-progress": `${
           events.length
@@ -205,12 +207,7 @@ useEffect(() => {
   ".clinical-skills-page .clinical-skills-requirement, " +
   ".clinical-skills-page .clinical-skills-registration"
 );
-  if (!("IntersectionObserver" in window)) {
-    cards.forEach((card) => card.classList.add("is-visible"));
-    return;
-  }
-
-  const observer = new IntersectionObserver(
+  const observer = createIntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         entry.target.classList.toggle("is-visible", entry.isIntersecting);
@@ -218,6 +215,10 @@ useEffect(() => {
     },
     { threshold: 0.15 }
   );
+  if (!observer) {
+    cards.forEach((card) => card.classList.add("is-visible"));
+    return;
+  }
 
   cards.forEach((card) => observer.observe(card));
 

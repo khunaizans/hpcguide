@@ -1241,9 +1241,7 @@
   }
 
   .clinical-skills-page
-  .research-timeline:has(
-    > .research-timeline__event.is-visible
-  )::after {
+  .research-timeline[data-timeline-active]::after {
     opacity: 1;
     visibility: visible;
   }

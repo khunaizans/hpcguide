@@ -1,7 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "wouter";
 import { Trans, useTranslation } from "react-i18next";
-import { subscribeMediaQuery } from "@/lib/browserCompat";
+import {
+  animateElement,
+  createIntersectionObserver,
+  createResizeObserver,
+  finishAnimation,
+  replaceHistoryState,
+  scrollInstantly,
+  subscribeMediaQuery,
+  verticalTranslation,
+} from "@/lib/browserCompat";
 import {
   Check,
   Clock3,
@@ -15,7 +24,7 @@ import { fallbackHomeContent, type HomeContent } from "@/lib/homeCms";
 import { loadPublishedHome, readHomeSnapshot, readPreparedHome, saveHomeSnapshot, type PublishedHomeLoad } from "@/lib/homeData";
 import { supabase } from "@/lib/supabase";
 import { getMediaUrl } from "@/lib/mediaUrl";
-import { homeScrollStorageKey, readHomeNavigation, type HomeNavigation, type HomeScrollPosition } from "@/lib/homeScroll";
+import { readHomeNavigation, saveHomeScrollPosition, type HomeNavigation, type HomeScrollPosition } from "@/lib/homeScroll";
 import { PublicShellSnapshotProvider, usePublicShell } from "@/contexts/PublicShellContext";
 import "./Home.css";
 
@@ -74,75 +83,72 @@ function Hero() {
   const publishedHeaderHeight = usePublicShell()?.shell.header.height;
   const sectionRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const frameCallback = useRef<number | null>(null);
-  const animationFrame = useRef<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-  const [videoTimedOut, setVideoTimedOut] = useState(false);
   const videoSrc = import.meta.env.BASE_URL + "videos/hpc-hero.mp4?v=20261207";
   const posterSrc = import.meta.env.BASE_URL + "videos/hpc-hero-poster.webp";
-
-  const cancelFrame = () => {
-    if (frameCallback.current !== null) {
-  videoRef.current?.cancelVideoFrameCallback?.(
-    frameCallback.current
-  );
-}
-    if (animationFrame.current !== null) cancelAnimationFrame(animationFrame.current);
-    frameCallback.current = null;
-    animationFrame.current = null;
-  };
-
-  const revealVideoFrame = () => {
-    const video = videoRef.current;
-    if (!video || videoPlaying || reducedMotion || videoFailed || frameCallback.current !== null || animationFrame.current !== null) return;
-    if (typeof video.requestVideoFrameCallback === "function") {
-      frameCallback.current = video.requestVideoFrameCallback(() => {
-        frameCallback.current = null;
-        setVideoPlaying(true);
-      });
-    } else if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-      // Older browsers: wait for decoded data and a paint opportunity.
-      animationFrame.current = requestAnimationFrame(() => {
-        animationFrame.current = requestAnimationFrame(() => {
-          animationFrame.current = null;
-          if (!video.error && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) setVideoPlaying(true);
-        });
-      });
-    }
-  };
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updateMotion = () => {
-      cancelFrame();
       setReducedMotion(preference.matches);
       setVideoPlaying(false);
+      setVideoFailed(false);
     };
-    const unsubscribeMotion = subscribeMediaQuery(
-  preference,
-  updateMotion
-);
-    return () => {
-      unsubscribeMotion();
-      cancelFrame();
-    };
+    return subscribeMediaQuery(preference, updateMotion);
   }, []);
 
   useEffect(() => {
-  if (reducedMotion || videoPlaying || videoFailed) {
-    return;
-  }
+    const video = videoRef.current;
+    if (!video || reducedMotion) return;
 
-  setVideoTimedOut(false);
+    let frame: number | undefined;
+    let hasFrame = false;
+    const revealFrame = () => {
+      if (hasFrame || video.error || video.paused || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+      hasFrame = true;
+      setVideoPlaying(true);
+      video.removeEventListener("timeupdate", onTimeUpdate);
+    };
+    const onTimeUpdate = () => {
+      // Some web views expose video-frame callbacks without reliably delivering them.
+      if (video.currentTime > 0) revealFrame();
+    };
+    const onPlaying = () => {
+      if (hasFrame || frame !== undefined || typeof video.requestVideoFrameCallback !== "function") return;
+      try {
+        frame = video.requestVideoFrameCallback(() => {
+          frame = undefined;
+          revealFrame();
+        });
+      } catch {
+        // A progressing playback clock can still reveal the video.
+      }
+    };
+    const playInline = () => {
+      video.defaultMuted = true;
+      video.muted = true;
+      void video.play()?.catch(() => {
+        // Autoplay can be restricted by the browser or the embedding app.
+      });
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted && video.paused && !video.error) playInline();
+    };
 
-  const timeout = window.setTimeout(() => {
-    setVideoTimedOut(true);
-  }, 6000);
+    video.addEventListener("playing", onPlaying);
+    video.addEventListener("timeupdate", onTimeUpdate);
+    window.addEventListener("pageshow", onPageShow);
+    playInline();
 
-  return () => window.clearTimeout(timeout);
-}, [reducedMotion, videoPlaying, videoFailed]);
+    return () => {
+      if (frame !== undefined) video.cancelVideoFrameCallback?.(frame);
+      video.removeEventListener("playing", onPlaying);
+      video.removeEventListener("timeupdate", onTimeUpdate);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, [reducedMotion]);
 
   // Follow the existing fixed header, including its responsive and CMS sizes.
   useLayoutEffect(() => {
@@ -152,11 +158,11 @@ function Hero() {
       "--hero-header-height", header.getBoundingClientRect().height + "px"
     );
     updateHeight();
-    if (typeof ResizeObserver !== "function") {
+    const observer = createResizeObserver(updateHeight);
+    if (!observer) {
       window.addEventListener("resize", updateHeight);
       return () => window.removeEventListener("resize", updateHeight);
     }
-    const observer = new ResizeObserver(updateHeight);
     observer.observe(header);
     return () => observer.disconnect();
   }, [publishedHeaderHeight]);
@@ -165,10 +171,7 @@ function Hero() {
     <section ref={sectionRef} id="hero" className="hero-section" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"} aria-labelledby="hero-video-title">
       <div className="hero-film">
         <div className="hero-film__media" aria-hidden="true">
-          {(reducedMotion || videoFailed ||
-  (videoTimedOut && !videoPlaying)) && (
-  <img className="hero-film__poster" src={posterSrc} alt="" />
-)}
+          <img className="hero-film__poster" src={posterSrc} alt="" fetchPriority="high" />
           {!reducedMotion && (
             <video
               ref={videoRef}
@@ -179,11 +182,8 @@ function Hero() {
               muted
               loop
               playsInline
-              preload="auto"
-              onLoadedData={revealVideoFrame}
-              onPlaying={revealVideoFrame}
+              preload="metadata"
               onError={() => {
-                cancelFrame();
                 setVideoPlaying(false);
                 setVideoFailed(true);
               }}
@@ -453,7 +453,8 @@ function Pathways({ content }: { content: HomeContent }) {
                   className="home-track-card__link"
                   aria-label={title + " · " + t("homepage.trackDetails")}
                   onClickCapture={event => {
-                    if (!window.matchMedia("(hover: none) and (pointer: coarse)").matches || event.detail === 0 ||
+                    const touch = "pointerType" in event.nativeEvent && event.nativeEvent.pointerType === "touch";
+                    if ((!touch && !window.matchMedia("(hover: none) and (pointer: coarse)").matches) || event.detail === 0 ||
                       event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
 
                     event.preventDefault();
@@ -531,6 +532,7 @@ function Resources({ content }: { content: HomeContent }) {
               useDesignPhoto || image.split(/[?#]/, 1)[0].endsWith("administrative-tower_9516cac1.png")
             );
             const useNearbyIllustration = useDesignPhoto && location.slug === "nearby-facilities";
+            const responsivePhoto = useDesignPhoto ? venuePhotos[location.slug] : undefined;
 
             return (
               <Reveal key={location.slug} delay={index * 200} className="home-venue-card">
@@ -540,7 +542,8 @@ function Resources({ content }: { content: HomeContent }) {
                   aria-label={t("venueGuide.explore", { title })}
                   onClick={event => {
                     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0 || event.detail === 0) return;
-                    if (!window.matchMedia("(hover: none)").matches && !isTower) return;
+                    const touch = "pointerType" in event.nativeEvent && event.nativeEvent.pointerType === "touch";
+                    if (!touch && !window.matchMedia("(hover: none)").matches && !isTower) return;
 
                     event.preventDefault();
                     if (navigationTimer.current !== null) clearTimeout(navigationTimer.current);
@@ -551,7 +554,7 @@ function Resources({ content }: { content: HomeContent }) {
                     }, isPhotoTap ? 850 : 450);
                   }}
                 >
-                  <div className="home-venue-card__photo">
+                  <div className="home-venue-card__photo" data-crop-mobile={responsivePhoto ? "" : undefined}>
                     {useNearbyIllustration ? (
                       <picture>
                         <source media="(max-width: 760px)" srcSet={homeMedia + "mobile-venue-community.svg"} />
@@ -559,7 +562,7 @@ function Resources({ content }: { content: HomeContent }) {
                       </picture>
                     ) : (
                       <HomePhoto
-                        asset={useDesignPhoto ? venuePhotos[location.slug] : undefined}
+                        asset={responsivePhoto}
                         src={useOriginalTowerPhoto
                           ? administrativeTowerPhoto
                           : image || stockImage || import.meta.env.BASE_URL + "images/nearby-map_c38385fb.png"}
@@ -588,11 +591,13 @@ const revealSelector = ".home-reveal[data-reveal], .pathways-history-stats[data-
 function getRevealBounds(element: HTMLElement) {
   const rect = element.getBoundingClientRect();
 
-  const translation =
-    getComputedStyle(element).translate || "none";
-
-  const offset =
-    parseFloat(translation.split(/\s+/)[1] || "0") || 0;
+  const styles = getComputedStyle(element);
+  let offset = parseFloat(styles.translate?.split(/\s+/)[1] ?? "0") || 0;
+  if (styles.translate === undefined && element.matches(".home-reveal, [data-reveal-progress]")) {
+    const transform = styles.transform;
+    const index = transform.startsWith("matrix3d(") ? 13 : 5;
+    offset = parseFloat(transform.slice(transform.indexOf("(") + 1).split(",")[index]) || 0;
+  }
 
   return {
     top: rect.top - offset,
@@ -688,7 +693,7 @@ const [cached] = useState(() => {
   useLayoutEffect(() => {
     const main = mainRef.current;
     if (!main) return;
-    history.scrollRestoration = "manual";
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     let entry: string;
     let saveTimer: number | undefined;
     let lastScrollY = window.scrollY;
@@ -710,11 +715,7 @@ let returnFrame2 = 0;
         position.offset = scrollDelta - rect.top;
         break;
       }
-      try {
-        sessionStorage.setItem(`${homeScrollStorageKey}:${entry}`, JSON.stringify(position));
-      } catch {
-        // Scrolling still works when storage is unavailable.
-      }
+      saveHomeScrollPosition(position);
     };
 
     const save = () => {
@@ -748,7 +749,7 @@ if (
       if (history.state?.hpcHomeEntry !== entry || target?.intent || history.state?.hpcPendingHomeHash) {
         const { hpcPendingHomeHash, hpcHomeIntent, hpcHeaderEntrance, ...state } = history.state ?? {};
         const hash = target?.hash ?? window.location.hash;
-        history.replaceState({ ...state, hpcHomeEntry: entry }, "", location.pathname + location.search + hash);
+        replaceHistoryState({ ...state, hpcHomeEntry: entry }, location.pathname + location.search + hash);
       }
 
       if (target) {
@@ -788,10 +789,7 @@ if (smoothArrival) {
   const sectionId = section.id;
 
   // Start at the homepage Hero without reloading the document.
-  window.scrollTo({
-    top: 0,
-    behavior: "instant",
-  });
+  scrollInstantly(0);
 
   // Allow Home to paint before starting the smooth scroll.
   returnFrame1 = requestAnimationFrame(() => {
@@ -818,10 +816,7 @@ if (smoothArrival) {
 } else if (
   Math.abs(window.scrollY - Math.max(0, top)) > 0.5
 ) {
-  window.scrollTo({
-    top: Math.max(0, top),
-    behavior: "instant",
-  });
+  scrollInstantly(Math.max(0, top));
 }
 
         const entrance = target.headerEntrance && ready
@@ -848,10 +843,10 @@ if (animateSectionEntry.current) {
             // Start the entrance from the painted pending state.
             elements.forEach(element => {
               const stats = element.classList.contains("pathways-history-stats");
-              const properties = stats ? ["opacity", "transform"] : ["opacity", "translate", "filter"];
+              const properties = stats ? ["opacity", "transform"] : ["opacity", "translate", "transform", "filter"];
               element.getAnimations?.({ subtree: stats }).forEach(animation => {
                 if ("transitionProperty" in animation && properties.includes(String(animation.transitionProperty))) {
-                  animation.finish();
+                  finishAnimation(animation);
                 }
               });
             });
@@ -985,35 +980,31 @@ cancelAnimationFrame(returnFrame2);
     };
     
 const playHeaderAnimation = (element: HTMLElement) => {
-  if (typeof element.animate !== "function") {
-    return;
-  }
-
   const isHero = element.classList.contains("hero-film__copy");
 
   
-const animation = element.animate(
+const animation = animateElement(element,
   isHero
     ? [
         {
           opacity: 0.15,
-          translate: "0 32px",
+          ...verticalTranslation(32),
           filter: "blur(4px)",
         },
         {
           opacity: 1,
-          translate: "0 0px",
+          ...verticalTranslation(0),
           filter: "blur(0px)",
         },
       ]
     : [
         {
           opacity: 0.78,
-          translate: "0 16px",
+          ...verticalTranslation(16),
         },
         {
           opacity: 1,
-          translate: "0 0px",
+          ...verticalTranslation(0),
         },
       ],
   {
@@ -1023,6 +1014,10 @@ const animation = element.animate(
   }
 );
 
+  if (!animation) {
+    delete element.dataset.headerEntrance;
+    return;
+  }
 
   headerAnimations.set(element, animation);
 
@@ -1056,7 +1051,8 @@ const animation = element.animate(
       pendingHeaderEntrance.current = null;
       if (reducedMotion.matches) stopHeaderAnimations();
       const entrance = section && !reducedMotion.matches && typeof section.animate === "function" ? section : null;
-      const intro = entrance?.querySelector<HTMLElement>(".hero-film__copy, .home-reveal:has(> .section-heading)");
+      const intro = entrance?.querySelector<HTMLElement>(".hero-film__copy")
+        ?? entrance?.querySelector<HTMLElement>(".home-reveal > .section-heading")?.parentElement;
       const scrollY = window.scrollY;
       if (!reducedMotion.matches && (layoutDirty || !resizeObserver)) measureLayout(scrollY);
       const viewportHeight = window.innerHeight;
@@ -1114,7 +1110,7 @@ const animation = element.animate(
         // A fresh Home mount also starts the Hero copy's own entrance.
         // Settle that copy before animating it for this header click.
         intro.getAnimations?.({ subtree: true }).forEach(animation => {
-          if ("animationName" in animation && animation.animationName === "hero-copy-enter") animation.finish();
+          if ("animationName" in animation && animation.animationName === "hero-copy-enter") finishAnimation(animation);
         });
         intro.dataset.headerEntrance = "";
         playHeaderAnimation(intro);
@@ -1162,10 +1158,8 @@ const animation = element.animate(
   reducedMotion,
   schedule
 );
-    const revealObserver = typeof IntersectionObserver === "function"
-      ? new IntersectionObserver(schedule, { threshold: 0.16 })
-      : null;
-    const resizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(invalidateLayout) : null;
+    const revealObserver = createIntersectionObserver(schedule, { threshold: 0.16 });
+    const resizeObserver = createResizeObserver(invalidateLayout);
     resizeObserver?.observe(main);
     if (header) resizeObserver?.observe(header);
     document.fonts?.addEventListener?.("loadingdone", invalidateLayout);
@@ -1269,7 +1263,7 @@ if (!ready) {
         )}
         {cmsMessage && <p className="container home-cms-status" role="status">{t(cmsMessage)}</p>}
       </main>
-      {content && <SiteFooter homepage />}
+      {content && <SiteFooter homepage originalLogo />}
     </PublicShellSnapshotProvider>
   );
 }

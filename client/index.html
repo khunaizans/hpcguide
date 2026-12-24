@@ -33,55 +33,63 @@
         );
       }
 
-      /* Match the homepage film until React supplies its poster and header. */
-      html[data-home-boot] #root:not(:has(main)) {
-        --boot-header-height: 121px;
-        --boot-film-height: clamp(480px, 72svh, 840px);
-        --boot-film-position: 45%;
+      /* Keep the approved poster and header geometry visible until Home mounts. */
+      html[data-home-boot] #root {
+        --boot-header-height: 104px;
+        --boot-film-height: clamp(420px, 45vw, 810px);
+        --boot-film-position: center 45%;
+        --boot-header-pattern: url("%BASE_URL%images/hpc-home/desktop-header-pattern.png");
+        --boot-hero-gradient: url("%BASE_URL%images/hpc-home/desktop-hero-gradient.svg");
+        --boot-hero-tint: url("%BASE_URL%images/hpc-home/desktop-hero-tint.svg");
+      }
+
+      @media (min-width: 901px) {
+        html[data-home-boot="compact"] #root { --boot-header-height: 90px; }
       }
 
       @media (max-width: 900px) {
-        html[data-home-boot] #root:not(:has(main)) { --boot-header-height: 67px; }
-        html[data-home-boot="compact"] #root:not(:has(main)) { --boot-header-height: 101px; }
-      }
-
-      @media (max-width: 600px) {
-        html[data-home-boot] #root:not(:has(main)) {
-          --boot-film-height: clamp(420px, 68svh, 620px);
-          --boot-film-position: 50%;
+        html[data-home-boot] #root {
+          --boot-header-height: 80px;
+          --boot-header-pattern: url("%BASE_URL%images/hpc-home/mobile-header-pattern.png");
         }
       }
 
-      html[data-home-boot] #root:not(:has(main))::before,
-      html[data-home-boot] #root:not(:has(main))::after {
+      @media (max-width: 760px) {
+        html[data-home-boot] #root {
+          --boot-film-height: 420px;
+          --boot-hero-gradient: url("%BASE_URL%images/hpc-home/mobile-hero-gradient.svg");
+          --boot-hero-tint: url("%BASE_URL%images/hpc-home/mobile-hero-tint.svg");
+        }
+      }
+
+      @media (max-width: 600px) {
+        html[data-home-boot] #root { --boot-film-position: center; }
+      }
+
+      html[data-home-boot] #root::before,
+      html[data-home-boot] #root::after {
         content: "";
         position: fixed;
         inset-inline: 0;
         pointer-events: none;
       }
 
-      html[data-home-boot] #root:not(:has(main))::before {
+      html[data-home-boot] #root::before {
         inset-block: 0;
-        background: linear-gradient(#fff, #fff) top / 100% var(--boot-header-height) no-repeat #1b2e40;
+        background: var(--boot-header-pattern) top / 100% var(--boot-header-height) no-repeat,
+          linear-gradient(#fff, #fff) top / 100% var(--boot-header-height) no-repeat #1b2e40;
       }
 
-      html[data-home-boot] #root:not(:has(main))::after {
+      html[data-home-boot] #root::after {
         inset-block-start: var(--boot-header-height);
         block-size: var(--boot-film-height);
-       background:
-  radial-gradient(ellipse 50% 50% at center, rgb(27 46 64 / 40%) 0%, rgb(27 46 64 / 25%) 38%, rgb(27 46 64 / 10%) 76%, transparent 100%)
-    center 46% / min(100%, 1160px) clamp(200px, 40%, 300px) no-repeat;
-        -webkit-mask-image: var(--hpc-home-hero-fade);
-        mask-image: var(--hpc-home-hero-fade);
+        background: var(--boot-hero-gradient) center / 100% 100% no-repeat,
+          var(--boot-hero-tint) center / 100% 100% no-repeat,
+          url("%BASE_URL%videos/hpc-hero-poster.webp") var(--boot-film-position) / cover no-repeat;
       }
 
-      /* HPC - Prevent Blue Loading Flash */
-
-html[data-home-boot]:not(:has(#root main)),
-html[data-home-boot]:not(:has(#root main)) body {
-  background: #1b2e40 !important;
-}
-
+      html[data-home-boot],
+      html[data-home-boot] body { background: #1b2e40 !important; }
     </style>
     <link rel="stylesheet" href="/src/index.css" />
     <link rel="icon" type="image/png" href="/images/hpc-logo_739bab33-optimized.png" />
@@ -91,23 +99,26 @@ html[data-home-boot]:not(:has(#root main)) body {
         const params = new URLSearchParams(window.location.search);
         const route = params.get("__hpc_route");
 
-        if (
-  route &&
-  route.startsWith("/") &&
-  !route.startsWith("//")
-) {
-  window.history.replaceState(null, "", route);
-}
+        const replaceState = (state, url) => {
+          try {
+            history.replaceState(state, "", url);
+          } catch {
+            // A restricted web view can still render the current location.
+          }
+        };
+
+        if (route && route.startsWith("/") && !route.startsWith("//")) {
+          replaceState(null, route);
+        }
         if (location.pathname.replace(/\/+$/, "") === "%BASE_URL%".replace(/\/+$/, "")) {
           document.documentElement.dataset.homeBoot =
             history.state?.hpcHeaderHeight === "compact" ? "compact" : "standard";
-          history.scrollRestoration = "manual";
+          if ("scrollRestoration" in history) history.scrollRestoration = "manual";
           // Home positions its fragment after CMS sections mount. Keep the browser
           // from running a second fragment scroll during document load.
           if (location.hash && !location.hash.startsWith("#:~:")) {
-            history.replaceState(
+            replaceState(
               { ...history.state, hpcPendingHomeHash: location.hash },
-              "",
               location.pathname + location.search
             );
           }

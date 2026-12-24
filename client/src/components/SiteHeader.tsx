@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { usePublicShell } from "@/contexts/PublicShellContext";
 import type { HomeIntent, HomeNavigation } from "@/lib/homeScroll";
 import { flushSync } from "react-dom";
+import { animateElement, createResizeObserver, replaceHistoryState, scrollInstantly, verticalTranslation } from "@/lib/browserCompat";
 
 let headerArrivalToken = 0;
 let headerArrivalAnimation: Animation | null = null;
@@ -54,7 +55,7 @@ function animateHeaderArrival(hash: string) {
 
     headerArrivalAnimation?.cancel();
 
-    headerArrivalAnimation = heading.animate(
+    headerArrivalAnimation = animateElement(heading,
       [
         { opacity: 0.35, transform: "translateY(18px)" },
         { opacity: 1, transform: "translateY(0)" },
@@ -63,7 +64,7 @@ function animateHeaderArrival(hash: string) {
         duration: 500,
         easing: "cubic-bezier(0.22, 1, 0.36, 1)",
       }
-    );
+    ) ?? null;
   };
 
   requestAnimationFrame(check);
@@ -80,7 +81,15 @@ function isPlainClick(event: MouseEvent<HTMLAnchorElement>) {
     && !event.shiftKey && !event.altKey;
 }
 
-export default function SiteHeader({ contentReady = true, homepage = false }: { contentReady?: boolean; homepage?: boolean }) {
+export default function SiteHeader({
+  contentReady = true,
+  homepage = false,
+  frameClassName,
+}: {
+  contentReady?: boolean;
+  homepage?: boolean;
+  frameClassName?: string;
+}) {
   const snapshot = usePublicShell();
 
 const HEADER_ANIMATION_KEY = "hpc:header-arrival";
@@ -109,22 +118,22 @@ function playHeaderAnimation(id: string) {
 
 activeHeaderAnimation?.cancel();
 
-activeHeaderAnimation = target.animate(
+activeHeaderAnimation = animateElement(target,
     [
       {
         opacity: 0.72,
-        translate: "0 16px",
+        ...verticalTranslation(16),
       },
       {
         opacity: 1,
-        translate: "0 0px",
+        ...verticalTranslation(0),
       },
     ],
     {
       duration: 480,
       easing: "cubic-bezier(0.22, 1, 0.36, 1)",
     }
-  );
+  ) ?? null;
 }
 
   const shell = snapshot?.shell ?? defaultShell;
@@ -171,11 +180,7 @@ const headerScrollTarget = useRef<string | null>(null);
 
 useLayoutEffect(() => {
   if (!snapshot || history.state?.hpcHeaderHeight === headerHeight) return;
-  try {
-    history.replaceState({ ...history.state, hpcHeaderHeight: headerHeight }, "");
-  } catch {
-    // The header still works when history state is unavailable.
-  }
+  replaceHistoryState({ ...history.state, hpcHeaderHeight: headerHeight });
 }, [snapshot, headerHeight, location]);
 
 const navigationTranslations: Record<string, string> = {
@@ -213,6 +218,7 @@ useEffect(() => {
     .map(item => item.href.replace(/^\/?#/, ""));
   const header = navRef.current?.closest(".site-header");
   let frame = 0;
+  let scrollSettle: number | undefined;
 
   const updateActiveSection = () => {
     frame = 0;
@@ -258,12 +264,21 @@ if (pendingId) {
   const scheduleActiveSection = () => {
     if (!frame) frame = requestAnimationFrame(updateActiveSection);
   };
-  window.addEventListener("scroll", scheduleActiveSection, {
+  const handleScroll = () => {
+    if (headerScrollTarget.current) {
+      // Some web views do not dispatch scrollend when a smooth scroll is interrupted.
+      window.clearTimeout(scrollSettle);
+      scrollSettle = window.setTimeout(handleScrollEnd, 120);
+    }
+    scheduleActiveSection();
+  };
+  window.addEventListener("scroll", handleScroll, {
     passive: true,
   });
 
 
 const handleScrollEnd = () => {
+    window.clearTimeout(scrollSettle);
   headerScrollTarget.current = null;
   scheduleActiveSection();
 };
@@ -274,9 +289,10 @@ window.addEventListener("scrollend", handleScrollEnd);
 
   return () => {
     cancelAnimationFrame(frame);
+    window.clearTimeout(scrollSettle);
     window.removeEventListener(
       "scroll",
-      scheduleActiveSection
+      handleScroll
     );
      window.removeEventListener(
     "scrollend",
@@ -311,7 +327,7 @@ window.addEventListener("scrollend", handleScrollEnd);
       );
     };
     updateIndicator();
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(updateIndicator) : null;
+    const observer = createResizeObserver(updateIndicator);
     observer?.observe(nav);
     observer?.observe(item);
     window.addEventListener("resize", updateIndicator);
@@ -346,9 +362,8 @@ if (isHome) {
     section.getBoundingClientRect().top -
     headerHeight;
 
-  window.history.replaceState(
+  replaceHistoryState(
     window.history.state,
-    "",
     `${window.location.pathname}${window.location.search}${hash || "#hero"}`
   );
 
@@ -358,10 +373,11 @@ headerScrollTarget.current =
     ? id
     : null;
 
-  window.scrollTo({
-    top: Math.max(0, top),
-    behavior: homepage && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-  });
+  if (homepage && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    scrollInstantly(Math.max(0, top));
+  } else {
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
 
   return;
 }
@@ -390,17 +406,29 @@ if (
     "hpc-route-transition"
   );
 
-  const transition = document.startViewTransition(() => {
-    flushSync(() => {
-      performNavigation();
-    });
-  });
-
-  void transition.finished.finally(() => {
+  let didNavigate = false;
+  const navigateOnce = () => {
+    if (didNavigate) return;
+    didNavigate = true;
+    performNavigation();
+  };
+  const clearTransition = () => {
     document.documentElement.classList.remove(
       "hpc-route-transition"
     );
-  });
+  };
+  try {
+    const transition = document.startViewTransition(() => flushSync(navigateOnce));
+    void transition.ready.catch(() => {});
+    void transition.updateCallbackDone.catch(() => {});
+    void transition.finished.then(clearTransition, () => {
+      clearTransition();
+      navigateOnce();
+    });
+  } catch {
+    clearTransition();
+    navigateOnce();
+  }
 } else {
   performNavigation();
 }
@@ -424,16 +452,14 @@ useEffect(() => {
   let frame2 = 0;
   frame1 = requestAnimationFrame(() => {
     frame2 = requestAnimationFrame(() => {
-      const targetId = sessionStorage.getItem(
-        HEADER_ANIMATION_KEY
-      );
-
-      if (!targetId) return;
-      if (!document.getElementById(targetId)) return;
-
-      sessionStorage.removeItem(HEADER_ANIMATION_KEY);
-
-      playHeaderAnimation(targetId);
+      try {
+        const targetId = sessionStorage.getItem(HEADER_ANIMATION_KEY);
+        if (!targetId || !document.getElementById(targetId)) return;
+        sessionStorage.removeItem(HEADER_ANIMATION_KEY);
+        playHeaderAnimation(targetId);
+      } catch {
+        // A browser without session storage can still use the page entrance.
+      }
     });
   });
 
@@ -461,7 +487,7 @@ useEffect(() => {
 
   const logoUrl = resolveShellLogoUrl(shell.header.logoUrl || defaultShell.header.logoUrl);
 
-  return <header className={`site-header shell-header--${shell.header.background} shell-header-text--${shell.header.textColor} shell-header-height--${headerHeight} shell-header-logo--${shell.header.logoSize}`}>
+  const header = <header className={`site-header shell-header--${shell.header.background} shell-header-text--${shell.header.textColor} shell-header-height--${headerHeight} shell-header-logo--${shell.header.logoSize}`}>
     <div className="header-inner">
       {snapshot && (
         <button
@@ -546,5 +572,7 @@ onClick={(event) => {
   <button type="button" lang="ar" aria-label="التبديل إلى العربية" aria-pressed={currentLanguage === "ar"} onClick={() => toggleLanguage("ar")}>AR</button>
 </div>
 </div></header>;
-
+  return frameClassName
+    ? <div className={frameClassName} data-header-height={headerHeight}>{header}</div>
+    : header;
 }

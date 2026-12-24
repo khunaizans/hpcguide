@@ -1,12 +1,8 @@
 import { useTranslation } from "react-i18next";
+import TrackDetailLayout, { TrackParticipation } from "./TrackDetailLayout";
 import PathwayName from "@/components/PathwayName";
 import { getMediaUrl } from "@/lib/mediaUrl";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ExternalLink, Sparkles } from "lucide-react";
-import { Link } from "wouter";
-import SiteHeader from "@/components/SiteHeader";
-import SiteFooter from "@/components/SiteFooter";
-import LockedRegistrationAction from "@/components/LockedRegistrationAction";
 import {
   loadPublishedRoute,
   routeToPathway,
@@ -55,28 +51,6 @@ export const researchOpportunityContent = {
   ] as ResearchTimelineEvent[],
 };
 
-
-function Reveal({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    if (typeof window.IntersectionObserver !== "function") {
-      setVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(([entry]) => {
-      setVisible(entry.isIntersecting);
-    }, { threshold: 0.18 });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  return <div ref={ref} className={`research-reveal ${visible ? "is-visible" : ""} ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
-}
 
 function Timeline({ events }: { events: ResearchTimelineEvent[] }) {
   const [visibleCount, setVisibleCount] = useState(0);
@@ -214,136 +188,32 @@ setResearchImage(
   };
 }, []);
 
-
-
-useEffect(() => {
-  if (isLoading) return;
-
-  const cards = document.querySelectorAll<HTMLLIElement>(
-    ".research-opportunity-detail .research-requirements__list > li"
-  );
-
-  if (!("IntersectionObserver" in window)) {
-    cards.forEach((card) => card.classList.add("is-visible"));
-    return;
+  if (isLoading) {
+    return <TrackDetailLayout isEnglish={isEnglish} accent="#4ec6b1" />;
   }
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        entry.target.classList.toggle("is-visible", entry.isIntersecting);
-      });
-    },
-    {
-      threshold: 0.15,
-      rootMargin: "0px 0px -8% 0px",
-    }
-  );
-
-  cards.forEach((card) => observer.observe(card));
-
-  return () => observer.disconnect();
-}, [isLoading, content.requirements]);
-
-
-  const openConference = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!content.conferenceUrl) event.preventDefault();
-  };
-
-
-const researchImageSrc = getMediaUrl(researchImage);
-
-
-if (isLoading) {
   return (
-    <main
-      className="pathway-detail research-opportunity-detail"
-      dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}
+    <TrackDetailLayout
+      isEnglish={isEnglish}
+      accent="#4ec6b1"
+      hero={{
+        title: <PathwayName slug="research-opportunities">{localize("مسار الفرص البحثية")}</PathwayName>,
+        description: localize(content.description),
+        image: getMediaUrl(researchImage),
+        label: isEnglish ? t("researchOpportunities.track") : "04",
+        backLabel: localize("الرجوع إلى المسارات"),
+      }}
     >
-      <SiteHeader />
-      <div style={{ minHeight: "100vh" }} aria-busy="true" />
-    </main>
-  );
-}
-
-  return (<>
-    <main className="pathway-detail research-opportunity-detail" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
-      <SiteHeader />
-
-<section className="research-intro">
-  <div
-    className="research-intro__image"
-    aria-hidden="true"
-  >
-    {researchImageSrc && (
-      <img src={researchImageSrc} alt="" />
-    )}
-  </div>
-
-        <div className="research-intro__glow" aria-hidden="true" />
-        <div className="research-intro__grid">
-          <Reveal className="research-intro__copy">
-            <Link className="detail-back" href="/#pathways">{isEnglish ? <ArrowLeft size={16} /> : <ArrowRight size={16} />} {localize("الرجوع إلى المسارات")}</Link>
-            <p className="eyebrow"><span />{isEnglish ? t("researchOpportunities.track") : "04"}</p>
-            <h1><PathwayName slug="research-opportunities">{localize("مسار الفرص البحثية")}</PathwayName></h1>
-            <p className="research-intro__description">{localize(content.description)}</p>
-          </Reveal>
-
-<Reveal className="research-intro__signal" delay={120}>
-  <div className="poster-oral-visual" aria-hidden="true">
-    <div className="poster-oral-orbit" />
-    <div className="poster-oral-visual-core">
-      RESEARCH
-    </div>
-  </div>
-</Reveal>
-</div>
-      </section>
-      <section className="research-timeline-section">
-<div className="research-section-heading">
-  <Reveal>
-    <p className="detail-label">{localize("رحلة المشاركة")}</p>
-    <h2>{localize(content.timelineTitle)}</h2>
-  </Reveal>
-</div>
-
-        <div className="research-timeline-layout">
-
-<div className="research-timeline-main">
-
-<div className="research-timeline-wrap">
-  <Timeline events={content.events.map(event => ({ ...event, date: localize(event.date), title: localize(event.title) }))} />
-</div>
-
-
-  <div className="research-requirements">
-    <div className="research-requirements__heading">
-      <p className="detail-label">{isEnglish ? t("researchOpportunities.before") : "قبل أن تبدأ"}</p>
-      <h2>{localize("شروط التسجيل")}</h2>
-    </div>
-
-    <ol className="research-requirements__list">
-      {content.requirements.map((requirement, index) => (
-        <li key={requirement.id}>
-          <span>{String(index + 1).padStart(2, "0")}</span>
-          <p>{localize(requirement.text)}</p>
-        </li>
-      ))}
-    </ol>
-  </div>
-</div>
-
-          <Reveal className="research-cta" delay={160}>
-            <span className="research-cta__number">04 <i></i></span>
-            <div className="research-cta__icon"><Sparkles size={20} /></div>
-            <h2>{localize(content.ctaTitle)}</h2>
-            <p>{localize(content.ctaDescription)}</p>
-            <LockedRegistrationAction />            {!content.conferenceUrl && <small className="research-cta__note"></small>}
-          </Reveal>
-        </div>
-      </section>
-    </main>
-    <SiteFooter />
-    </>
+      <TrackParticipation
+        timeline={<Timeline events={content.events.map(event => ({ ...event, date: localize(event.date), title: localize(event.title) }))} />}
+        timelineTitle={localize(content.timelineTitle)}
+        requirements={content.requirements}
+        requirementsLabel={isEnglish ? t("researchOpportunities.before") : "قبل أن تبدأ"}
+        localize={localize}
+        registrationTitle={localize(content.ctaTitle)}
+        registrationDescription={localize(content.ctaDescription)}
+        showEmptyRequirements={false}
+      />
+    </TrackDetailLayout>
   );
 }

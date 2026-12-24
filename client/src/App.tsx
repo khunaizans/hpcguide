@@ -19,6 +19,7 @@ import AdminHomePage from "@/pages/AdminHomePage";
 import AssistantWidget from "@/components/AssistantWidget";
 import { PublicShellProvider } from "@/contexts/PublicShellContext";
 import { useHomeLocation } from "@/hooks/useHomeLocation";
+import { scrollInstantly } from "@/lib/browserCompat";
 
 
 function ScrollToTop() {
@@ -29,11 +30,7 @@ function ScrollToTop() {
     if (location === "/" || window.location.hash) return;
 
     // Start every new page from the top
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "instant",
-    });
+    scrollInstantly(0);
   }, [location]);
 
   return null;

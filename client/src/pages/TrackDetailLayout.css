@@ -1,0 +1,224 @@
+.track-detail-unified .track-detail-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.track-detail-unified .track-detail-hero-image {
+  z-index: 0;
+  pointer-events: none;
+}
+
+.track-detail-unified .track-detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--track-side-width);
+  column-gap: 24px;
+  padding-inline: max(var(--track-gutter), calc((100% - 1248px) / 2));
+}
+
+.track-detail-unified .track-detail-heading {
+  margin: 0 0 16px;
+}
+
+.track-detail-unified .track-detail-heading h2 {
+  margin: 0;
+  color: white;
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.track-detail-unified :is(.track-timeline-heading, .track-timeline-empty, .research-timeline) {
+  grid-column: 1 / -1;
+}
+
+.track-detail-unified .research-timeline {
+  --track-marker: 50px;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: none;
+  margin: 32px 0 64px;
+  padding: 0;
+}
+
+.track-detail-unified .research-timeline:empty {
+  display: none;
+}
+
+.track-detail-unified .research-timeline::before,
+.track-detail-unified .research-timeline::after {
+  inset-block-start: calc(var(--track-marker) / 2);
+  inset-inline: 0 auto;
+  height: 2px;
+  background: var(--track-accent);
+}
+
+.track-detail-unified .research-timeline::before {
+  width: 100%;
+}
+
+.track-detail-unified .research-timeline::after {
+  width: var(--research-progress, 0%);
+  transition: width 800ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.track-detail-unified .research-timeline__event {
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.track-detail-unified .research-timeline .research-timeline__marker {
+  width: var(--track-marker);
+  height: var(--track-marker);
+  flex-basis: var(--track-marker);
+  border: 2px solid var(--track-accent);
+  border-radius: 50%;
+  background: var(--track-navy);
+  color: white;
+  box-shadow: none;
+}
+
+.track-detail-unified .track-requirements {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.track-detail-unified .track-requirements-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track-detail-unified .track-requirement-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.track-detail-unified .track-requirement-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 16px;
+  border: 1px solid var(--track-border);
+  border-radius: 16px;
+  background: var(--track-surface);
+}
+
+.track-detail-unified .track-requirement-card > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--track-accent);
+  color: var(--track-navy);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.track-detail-unified .track-requirement-card p,
+.track-detail-unified .track-topic-description {
+  margin: 0;
+  color: white;
+  font-size: 17px;
+  line-height: 1.75;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.track-detail-unified .track-detail-topics {
+  display: grid;
+  gap: 24px;
+  grid-column: 1;
+}
+
+.track-detail-unified .track-detail-topic {
+  border-inline-start: 3px solid var(--track-accent);
+}
+
+.track-detail-unified .hpc-scroll-reveal:focus-within {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track-detail-unified .track-detail-hero-image {
+    animation: posterHeroReveal 900ms ease both;
+  }
+
+  .track-detail-unified .track-detail-hero-content {
+    animation: hpcTrackContentEntrance 1s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .track-detail-unified .track-requirement-card:nth-child(2).hpc-in-view,
+  .track-detail-unified .track-detail-topic:nth-child(2).hpc-in-view {
+    transition-delay: 120ms;
+  }
+
+  .track-detail-unified .track-requirement-card:nth-child(3).hpc-in-view {
+    transition-delay: 240ms;
+  }
+
+  .track-detail-unified .track-requirement-card:nth-child(4).hpc-in-view {
+    transition-delay: 360ms;
+  }
+}
+
+@media (max-width: 760px) {
+  .track-detail-unified .track-detail-body,
+  .track-detail-unified .track-requirements-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .track-detail-unified .track-detail-body {
+    row-gap: 24px;
+  }
+
+  .track-detail-unified .track-detail-heading h2 {
+    font-size: 30px;
+  }
+
+  .track-detail-unified .track-timeline-heading {
+    margin-block-end: 0;
+  }
+
+  .track-detail-unified .research-timeline {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    margin: 0 0 14px;
+  }
+
+  .track-detail-unified .research-timeline::before,
+  .track-detail-unified .research-timeline::after {
+    inset-block-start: 0;
+    inset-inline: calc(var(--track-marker) / 2 - 1px) auto;
+    width: 2px;
+    height: 100%;
+  }
+
+  .track-detail-unified .research-timeline::after {
+    inset-block-end: auto;
+    height: var(--research-progress, 0%);
+    transition: height 700ms ease;
+  }
+
+  .track-detail-unified .research-timeline__event {
+    text-align: start;
+  }
+
+  .track-detail-unified .track-requirement-card p {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-detail-unified .research-timeline::after {
+    display: none;
+  }
+}

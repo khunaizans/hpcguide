@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { createIntersectionObserver, showModalDialog } from "@/lib/browserCompat";
 import { Link } from "wouter";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -47,15 +48,15 @@ export default function VenueDetail({
     const elements = mainRef.current?.querySelectorAll("[data-venue-reveal]");
     if (
       !elements ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      typeof window.IntersectionObserver !== "function"
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) return;
 
-    const observer = new IntersectionObserver(entries => {
+    const observer = createIntersectionObserver(entries => {
       entries.forEach(entry => {
         entry.target.classList.toggle("hpc-in-view", entry.isIntersecting);
       });
     }, { threshold: 0.1, rootMargin: "0px 0px -5% 0px" });
+    if (!observer) return;
 
     elements.forEach(element => {
       element.classList.add("hpc-scroll-reveal");
@@ -92,9 +93,7 @@ export default function VenueDetail({
         lang={isEnglish ? "en" : "ar"}
       >
         {guide ? (
-          <div className="home-page venue-guide__header">
-            <SiteHeader homepage />
-          </div>
+          <SiteHeader homepage frameClassName="home-page venue-guide__header" />
         ) : <SiteHeader />}
         <section className={heroClass} aria-labelledby={titleId}>
           {!illustrated && (
@@ -132,14 +131,8 @@ export function VenueMap({ venueName, query, sectionLabel, frameTitle }: VenueMa
   const [mapRequested, setMapRequested] = useState(false);
 
   function openMap() {
-    const dialog = dialogRef.current;
-    if (!dialog?.showModal) {
-      window.open(mapsUrl, "_blank", "noopener,noreferrer");
-      return;
-    }
-
-    setMapRequested(true);
-    dialog.showModal();
+    if (showModalDialog(dialogRef.current)) setMapRequested(true);
+    else window.open(mapsUrl, "_blank", "noopener,noreferrer");
   }
 
   return (

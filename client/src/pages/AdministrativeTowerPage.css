@@ -102,8 +102,11 @@
 /* Background overlay */
 .venue-guide .tower-plan-lightbox::backdrop {
   background: rgba(2, 4, 30, 0.88);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
+
+.venue-guide .tower-plan-lightbox:not([open]) { display: none; }
 
 /* Top toolbar */
 .venue-guide .tower-plan-lightbox__toolbar {

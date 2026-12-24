@@ -1,13 +1,9 @@
 import { useTranslation } from "react-i18next";
+import TrackDetailLayout, { TrackRegistration } from "./TrackDetailLayout";
 import "./ScientificProgramDetail.css";
 import PathwayName from "@/components/PathwayName";
-import LockedRegistrationAction from "@/components/LockedRegistrationAction";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Link } from "wouter";
 
-import SiteFooter from "@/components/SiteFooter";
-import TrackDetailHeader from "./TrackDetailHeader";
 
 import {
   loadPublishedRoute,
@@ -24,7 +20,6 @@ export default function ScientificProgramDetail() {
   const copy = t("scientificProgram.copy", { lng: "en", returnObjects: true }) as Record<string, string>;
   const normalizeCopy = (value: string) => value.normalize("NFKC").replace(/[\u0640\u064b-\u065f\u0670]/g, "").trim().replace(/\s+/g, " ").replace(/[.،]+$/, "");
   const localize = (value: string) => isEnglish ? Object.entries(copy).find(([arabic]) => normalizeCopy(arabic) === normalizeCopy(value))?.[1] ?? value : value;
-  const englishText = isEnglish ? { direction: "ltr" as const, textAlign: "left" as const, overflowWrap: "anywhere" as const } : undefined;
   const [route, setRoute] = useState<RouteRecord | null | undefined>(undefined);
 
   useEffect(() => {
@@ -37,57 +32,6 @@ export default function ScientificProgramDetail() {
       active = false;
     };
   }, []);
-useEffect(() => {
-  const elements = document.querySelectorAll<HTMLElement>(
-    ".scientific-program-page .scientific-program-lecture-card, " +
-    ".scientific-program-page .scientific-program-workshop-card, " +
-    ".scientific-program-page .scientific-program-registration-card"
-  );
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return;
-  }
-
-  if (typeof window.IntersectionObserver !== "function") {
-    elements.forEach(element => element.classList.add("scientific-in-view"));
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-
-entries.forEach((entry) => {
-  entry.target.classList.toggle("scientific-in-view", entry.isIntersecting);
-});
-
-    },
-    {
-      threshold: 0.15,
-    }
-  );
-
-  elements.forEach((element, index) => {
-    element.classList.add("scientific-reveal");
-    element.style.setProperty(
-      "--scientific-delay",
-      `${index * 120}ms`
-    );
-    observer.observe(element);
-  });
-
-  return () => {
-    observer.disconnect();
-    elements.forEach((element) => {
-      element.classList.remove(
-        "scientific-reveal",
-        "scientific-in-view"
-      );
-      element.style.removeProperty("--scientific-delay");
-    });
-  };
-}, [route]);
-
-
 const lectures = route?.contentItems
   ?.filter((item) => item.visible)
   .find((item) => (isEnglish ? normalizeCopy(item.title) : item.title).includes("المحاضرات"));
@@ -116,96 +60,40 @@ const heroImageSrc = (() => {
 })();
 
   if (route === undefined) {
-    return (
-      <main className="scientific-program-page track-detail-redesign" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
-        <TrackDetailHeader />
-        <div className="cms-content-placeholder" aria-busy="true" />
-      </main>
-    );
+    return <TrackDetailLayout isEnglish={isEnglish} accent="#0c1e85" />;
   }
 
-  return (<>
-    <main className="scientific-program-page track-detail-redesign" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
-      <TrackDetailHeader />
-
-      <section className="scientific-program-hero">
-
-<div className="scientific-program-hero-image" aria-hidden="true">
-  {heroImageSrc && (
-    <img src={heroImageSrc} alt="" />
-  )}
-</div>
-
-        <div className="scientific-program-hero-content">
-          <Link href="/#pathways" className="detail-back">
-            {isEnglish ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}{localize("الرجوع إلى المسارات")}</Link>
-
-
-<p style={englishText} className="eyebrow scientific-program-pathway-number">{localize("المسار 01")}</p>
-
-
-          <h1 style={englishText}><PathwayName slug="scientific-program">{route?.title || "مسار البرنامج العلمي"}</PathwayName></h1>
-
-          <p style={englishText} className="scientific-program-description">
-            {localize(route?.details || route?.description || "")}
+  return (
+    <TrackDetailLayout
+      isEnglish={isEnglish}
+      accent="#0c1e85"
+      hero={{
+        title: <PathwayName slug="scientific-program">{route?.title || "مسار البرنامج العلمي"}</PathwayName>,
+        description: localize(route?.details || route?.description || ""),
+        image: heroImageSrc,
+        label: localize("المسار 01"),
+        backLabel: localize("الرجوع إلى المسارات"),
+      }}
+    >
+      <div className="track-detail-topics">
+        <article className="track-detail-topic" data-track-reveal>
+          <p className="track-detail-section-label">{localize(lectures?.title || "المحاضرات والجلسات النقاشية")}</p>
+          <h2>{localize(lectures?.subtitle || "تبادل المعرفة والخبرات الصحية")}</h2>
+          <p className="track-topic-description">
+            {localize(lectures?.description ||
+              "يتيح البرنامج العلمي للطلاب والممارسين الصحيين فرصة التفاعل المباشر مع نخبة من الخبراء والمتخصصين في المجال الصحي، والاطلاع على أحدث الأبحاث والتطورات والممارسات في مختلف التخصصات الصحية.")}
           </p>
-               </div>
-
-      </section>
-
-<section className="scientific-program-board">
-  <div className="scientific-program-board-container">
-
-    {/* المحاضرات والجلسات النقاشية */}
-    <div className="scientific-program-lecture-card track-detail-topic">
-      <p className="track-detail-section-label" style={englishText}>
-        {localize(lectures?.title || "المحاضرات والجلسات النقاشية")}
-      </p>
-
-      <h2 style={englishText}>
-        {localize(lectures?.subtitle || "تبادل المعرفة والخبرات الصحية")}
-      </h2>
-
-      <p style={englishText} className="scientific-program-card-description">
-        {localize(lectures?.description ||
-          "يتيح البرنامج العلمي للطلاب والممارسين الصحيين فرصة التفاعل المباشر مع نخبة من الخبراء والمتخصصين في المجال الصحي، والاطلاع على أحدث الأبحاث والتطورات والممارسات في مختلف التخصصات الصحية.")}
-      </p>
-    </div>
-
-      {/* ورش العمل - اليمين */}
-      <div className="scientific-program-workshop-card track-detail-topic">
-        <p className="track-detail-section-label" style={englishText}>{localize(workshops?.title || "ورش العمل")}</p>
-
-        <h2 style={englishText}>
-          {localize(workshops?.subtitle || "تطبيق المعرفة وتطوير المهارات")}
-        </h2>
-
-        <p style={englishText} className="scientific-program-card-description">
-          {localize(workshops?.description ||
-            "تقدم ورش العمل تجربة تعليمية وتفاعلية تتيح للمشاركين تطوير مهاراتهم وتطبيق المعرفة في مختلف المجالات الصحية.")}
-        </p>
+        </article>
+        <article className="track-detail-topic" data-track-reveal>
+          <p className="track-detail-section-label">{localize(workshops?.title || "ورش العمل")}</p>
+          <h2>{localize(workshops?.subtitle || "تطبيق المعرفة وتطوير المهارات")}</h2>
+          <p className="track-topic-description">
+            {localize(workshops?.description ||
+              "تقدم ورش العمل تجربة تعليمية وتفاعلية تتيح للمشاركين تطوير مهاراتهم وتطبيق المعرفة في مختلف المجالات الصحية.")}
+          </p>
+        </article>
       </div>
-
-      {/* التسجيل - اليسار */}
-
-<div className="scientific-program-registration-card track-detail-registration">
-
-  <h2 style={englishText}>{localize("مهتم بالمشاركة؟")}</h2>
-
-  <p style={englishText}>{localize("اطّلع على تفاصيل البرنامج العلمي وفرص المشاركة.")}</p>
-
- <LockedRegistrationAction
-  buttonClassName="scientific-registration-button"
-/>
-</div>
-
-
-  </div>
-</section>
-
-
-    </main>
-    <SiteFooter homepage />
-    </>
+      <TrackRegistration title={localize("مهتم بالمشاركة؟")} description={localize("اطّلع على تفاصيل البرنامج العلمي وفرص المشاركة.")} />
+    </TrackDetailLayout>
   );
 }

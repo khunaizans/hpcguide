@@ -11,6 +11,17 @@ export type HomeNavigation = { hash: string; scroll?: HomeScrollPosition; intent
 export const homeScrollStorageKey = "hpc-guide-home-scroll";
 export const homeSnapshotKey = "hpc-guide-published-home-v1";
 
+const homeScrollFallback = new Map<string, HomeScrollPosition>();
+
+export function saveHomeScrollPosition(position: HomeScrollPosition) {
+  try {
+    sessionStorage.setItem(`${homeScrollStorageKey}:${position.entry}`, JSON.stringify(position));
+    homeScrollFallback.delete(position.entry);
+  } catch {
+    homeScrollFallback.set(position.entry, position);
+  }
+}
+
 export function readHomeNavigation(): HomeNavigation {
   const hash = window.location.hash || history.state?.hpcPendingHomeHash || "";
   const intent = history.state?.hpcHomeIntent;
@@ -31,16 +42,19 @@ if (isSectionReload) {
   if (intent === "top" || intent === "section") {
     return { hash, intent, headerEntrance: history.state?.hpcHeaderEntrance === true };
   }
-  try {
-    const entry = history.state?.hpcHomeEntry;
-    if (typeof entry === "string" && entry) {
-      const saved = JSON.parse(sessionStorage.getItem(`${homeScrollStorageKey}:${entry}`) ?? "null");
-      if (saved?.entry === entry && (saved.hash ?? "") === hash && Number.isFinite(saved.y) && saved.y >= 0) {
-        return { hash, scroll: saved };
+  const entry = history.state?.hpcHomeEntry;
+  if (typeof entry === "string" && entry) {
+    let saved = homeScrollFallback.get(entry);
+    if (!saved) {
+      try {
+        saved = JSON.parse(sessionStorage.getItem(`${homeScrollStorageKey}:${entry}`) ?? "null");
+      } catch {
+        // This history entry has no saved position.
       }
     }
-  } catch {
-    // Storage may be unavailable.
+    if (saved?.entry === entry && (saved.hash ?? "") === hash && Number.isFinite(saved.y) && saved.y >= 0) {
+      return { hash, scroll: saved };
+    }
   }
   return { hash };
 }

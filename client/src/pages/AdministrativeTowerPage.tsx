@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Image as ImageIcon, Maximize } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { showModalDialog } from "@/lib/browserCompat";
 import VenueDetail, { VenueMap } from "./VenueDetail";
 import "./AdministrativeTowerPage.css";
 
@@ -34,10 +35,11 @@ function PlanImage({ src, label, heading }: { src: string; label: string; headin
             aria-label={t("venueGuide.floorPlans.openFull", { label })}
             title={t("venueGuide.floorPlans.viewFull", { label })}
             onClick={event => {
-              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !dialogRef.current?.showModal) return;
-              event.preventDefault();
-              setZoom(1);
-              dialogRef.current.showModal();
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              if (showModalDialog(dialogRef.current)) {
+                event.preventDefault();
+                setZoom(1);
+              }
             }}
           >
             <img className="tower-plan__image" src={src} alt={label} width="614" height="768" loading="lazy" onError={() => setFailed(true)} />

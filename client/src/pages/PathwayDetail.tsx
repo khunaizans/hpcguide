@@ -5,6 +5,7 @@ import { Link, useRoute } from "wouter";
 import { getPathway, type Pathway } from "@/lib/pathways";
 import { loadPublishedRoute, routeToPathway } from "@/lib/routesCms";
 import { supabase } from "@/lib/supabase";
+import { createIntersectionObserver } from "@/lib/browserCompat";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ResearchOpportunityDetail from "@/pages/ResearchOpportunityDetail";
@@ -15,6 +16,7 @@ import ClinicalSkillsDetail from "@/pages/ClinicalSkillsDetail";
 import ThreeMTDetail from "@/pages/ThreeMTDetail";
 import VisualResearchDetail from "@/pages/VisualResearchDetail";
 import "./TrackDetailRedesign.css";
+import "./TrackDetailLayout.css";
 
 
 function DetailVisual({ tone, title }: { tone: string; title: string }) {
@@ -49,6 +51,7 @@ useEffect(() => {
   if ((!pathway && !visualResearch) || pathway?.slug === "scientific-program") {
     return;
   }
+  if (document.querySelector("main.track-detail-unified")) return;
 
   if (
     window.matchMedia(
@@ -58,14 +61,12 @@ useEffect(() => {
     return;
   }
 
-  if (typeof window.IntersectionObserver !== "function") return;
-
   const repeatReveal = visualResearch || ["research-opportunities", "clinical-skills", "3mt"].includes(pathway?.slug ?? "");
   const observed = new Set<HTMLElement>();
   const detailPath = window.location.pathname;
 
-  const observer = new IntersectionObserver(
-    (entries) => {
+  const observer = createIntersectionObserver(
+    (entries, observer) => {
       entries.forEach((entry) => {
         if (repeatReveal) {
           entry.target.classList.toggle("hpc-in-view", entry.isIntersecting);
@@ -80,11 +81,12 @@ useEffect(() => {
       rootMargin: "0px 0px -5% 0px",
     }
   );
+  if (!observer) return;
 
   const observeElements = () => {
     if (window.location.pathname !== detailPath) return;
     const root = document.querySelector(visualResearch ? "main.poster-oral-page.hpc-route-07" : "main");
-    if (!root) return;
+    if (!root || root.classList.contains("track-detail-unified")) return;
     const elements = root.querySelectorAll<HTMLElement>(
       [
         "section h1",
@@ -117,17 +119,17 @@ useEffect(() => {
   observeElements();
 
   // Also detect content loaded later from Supabase
-  const mutationObserver = new MutationObserver(
-    observeElements
-  );
+  const mutationObserver = typeof MutationObserver === "function"
+    ? new MutationObserver(observeElements)
+    : undefined;
 
-  mutationObserver.observe(document.body, {
+  mutationObserver?.observe(document.body, {
     childList: true,
     subtree: true,
   });
 
   return () => {
-    mutationObserver.disconnect();
+    mutationObserver?.disconnect();
     observer.disconnect();
 
     observed.forEach((element) => {

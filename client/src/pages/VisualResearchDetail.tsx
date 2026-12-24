@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { createIntersectionObserver } from "@/lib/browserCompat";
 import PathwayName from "@/components/PathwayName";
 import { getMediaUrl } from "@/lib/mediaUrl";
 import LockedRegistrationAction from "@/components/LockedRegistrationAction";
@@ -15,9 +16,25 @@ import { getPathway } from "@/lib/pathways";
 import { Link, useRoute } from "wouter";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import TrackDetailLayout, { TrackParticipation } from "./TrackDetailLayout";
 import "./PosterOralDetail.css";
 import "./VisualResearchDetail.css";
-import { Sparkles, ExternalLink, ArrowLeft, ArrowRight } from "lucide-react";
+import { Sparkles, ArrowLeft, ArrowRight } from "lucide-react";
+
+// These public routes have a known identity before their CMS records arrive.
+const visualResearch = {
+  number: "07",
+  title: "مسار العرض المرئي للأبحاث",
+  description: "يهدف المسار الى تقديم البحث العلمي في صورة مقطع مرئي قصير، يُعيد المشارك صياغة المحتوى البحثي بأسلوب مبسط وجذّاب، وينقل فكرته من إطارها الأكاديمي المتخصص إلى رسالة علمية واضحة يسهل استيعابها من قِبل جمهور متنوع من مختلف التخصصات والخلفيات المعرفية",
+  image: "visual-research.jpeg",
+};
+
+const researchReview = {
+  number: "08",
+  title: "مسار النقد والتحليل البحثي",
+  description: "يهدف مسار النقد والتحليل البحثي إلى تنمية مهارات التفكير النقدي والتحليل العلمي لدى طلبة التخصصات الصحية، من خلال إتاحة الفرصة لهم لتقييم الدراسات العلمية المنشورة بأسلوب منهجي قائم على الأدلة.",
+  image: "research-review.jpeg",
+};
 
 
 type PosterTimelineEvent = {
@@ -123,48 +140,38 @@ export default function VisualResearchDetail() {
   const [, params] = useRoute<{ slug: string }>("/pathways/:slug");
   const slug = params?.slug;
 
-const [route, setRoute] = useState<RouteRecord | null>(null);
-
-  const [isLoading, setIsLoading] = useState(true);
+  const track = slug === "custom-1794033410320" || slug === "visual-research"
+    ? visualResearch
+    : slug === "custom-1794033679599" || slug === "research-review"
+      ? researchReview
+      : undefined;
+  const [resolved, setResolved] = useState<{ slug: string; route: RouteRecord | null }>();
+  const current = resolved?.slug === slug ? resolved : undefined;
+  const route = current?.route;
+  const isLoading = Boolean(slug) && !current;
 
   useEffect(() => {
-  let active = true;
+    if (!slug) return;
 
-  setIsLoading(true);
-  setRoute(null);
+    let active = true;
+    void loadPublishedRoute(slug)
+      .then(async data => {
+        if (data || slug !== "research-review") return data;
+        const records = await loadPublishedRouteRecords();
+        return records.find(record => record.eyebrow.trim() === "08");
+      })
+      .then(data => {
+        if (active) setResolved({ slug, route: data ?? null });
+      })
+      .catch(error => {
+        console.error("Failed to load route:", error);
+        if (active) setResolved({ slug, route: null });
+      });
 
-  if (!slug) {
-    setIsLoading(false);
     return () => {
       active = false;
     };
-  }
-
-  void loadPublishedRoute(slug)
-    .then(async (data) => {
-      if (data || slug !== "research-review") return data;
-      const records = await loadPublishedRouteRecords();
-      return records.find(record => record.eyebrow.trim() === "08");
-    })
-    .then((data) => {
-      if (!active) return;
-
-      setRoute(data ?? null);
-      setIsLoading(false);
-    })
-    .catch((error) => {
-      console.error("Failed to load route:", error);
-
-      if (!active) return;
-
-      setRoute(null);
-      setIsLoading(false);
-    });
-
-  return () => {
-    active = false;
-  };
-}, [slug]);
+  }, [slug]);
 
 const timelineEvents = (route?.events ?? [])
   .filter((event) => event.visible)
@@ -180,13 +187,8 @@ useEffect(() => {
   ".poster-oral-page .poster-oral-requirement, " +
   ".poster-oral-page .poster-oral-registration"
 );
-  if (!("IntersectionObserver" in window)) {
-    cards.forEach((card) => card.classList.add("is-visible"));
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
+  const observer = createIntersectionObserver(
+    (entries, observer) => {
       entries.forEach((entry) => {
         if (entry.target.closest(".hpc-route-07")) {
           entry.target.classList.toggle("is-visible", entry.isIntersecting);
@@ -198,6 +200,10 @@ useEffect(() => {
     },
     { threshold: 0.15 }
   );
+  if (!observer) {
+    cards.forEach((card) => card.classList.add("is-visible"));
+    return;
+  }
 
   cards.forEach((card) => observer.observe(card));
 
@@ -208,14 +214,16 @@ useEffect(() => {
 
 const posterImage =
   (route ? routeToPathway(route).image : null) ||
+  (track ? `${import.meta.env.BASE_URL}images/${track.image}` : null) ||
   getPathway("posters-research")?.image;
 
 const posterImageSrc = getMediaUrl(posterImage);
 
+const trackNumber = track?.number ?? route?.eyebrow?.trim();
 const routeTheme =
-  slug === "visual-research" || route?.eyebrow?.trim() === "07"
+  trackNumber === "07"
     ? "hpc-route-07"
-    : slug === "research-review" || route?.eyebrow?.trim() === "08"
+    : trackNumber === "08"
     ? "hpc-route-08"
     : "";
 
@@ -226,6 +234,39 @@ const resources = i18n.getResourceBundle("en", "translation");
 const copy = { ...resources.posterOral, ...resources[translationSection].copy } as Record<string, string>;
 const normalize = (text: string) => text.normalize("NFKC").replace(/[\u0640\u064b-\u065f\u0670]/g, "").trim().replace(/\s+/g, " ");
 const localize = (text: string) => isEnglish ? Object.entries(copy).find(([key]) => normalize(key) === normalize(text))?.[1] ?? text : text;
+
+if (routeTheme) {
+  const accent = routeTheme === "hpc-route-08" ? "#6061b6" : "#b9f2e1";
+  const labelNumber = route?.eyebrow || track?.number;
+  const loadingLabel = isLoading
+    ? isEnglish ? t(`${translationSection}.loading`) : "جارٍ تحميل بيانات المسار"
+    : undefined;
+
+  return (
+    <TrackDetailLayout
+      key={slug}
+      isEnglish={isEnglish}
+      accent={accent}
+      loadingLabel={loadingLabel}
+      hero={{
+        title: <PathwayName slug={slug} number={labelNumber}>{route?.title ?? track?.title ?? ""}</PathwayName>,
+        description: localize(route ? route.details || route.description || "" : track?.description ?? ""),
+        image: posterImageSrc,
+        label: isEnglish ? t(`${translationSection}.track`) : <>المسار {labelNumber || "—"}</>,
+        backLabel: localize("الرجوع إلى المسارات"),
+      }}
+    >
+      <TrackParticipation
+        timeline={timelineEvents.length > 0 ? (
+          <PosterTimeline events={timelineEvents.map(event => ({ ...event, date: localize(event.date), title: localize(event.title) }))} />
+        ) : null}
+        requirements={participationRequirements}
+        loadingLabel={loadingLabel}
+        localize={localize}
+      />
+    </TrackDetailLayout>
+  );
+}
 
 if (isLoading) {
   return (
@@ -250,7 +291,6 @@ if (isLoading) {
   );
 }
 
-  const isResearchReview = routeTheme === "hpc-route-08";
   const heroTitle = <PathwayName slug={slug} number={route?.eyebrow}>{route?.title || ""}</PathwayName>;
 
   return (<>

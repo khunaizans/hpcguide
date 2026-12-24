@@ -1,8 +1,7 @@
-import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
+import TrackDetailLayout, { TrackParticipation } from "./TrackDetailLayout";
 import PathwayName from "@/components/PathwayName";
 import { getMediaUrl } from "@/lib/mediaUrl";
-import LockedRegistrationAction from "@/components/LockedRegistrationAction";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import {
@@ -12,10 +11,7 @@ import {
 } from "@/lib/routesCms";
 
 
-import SiteHeader from "@/components/SiteHeader";
-import SiteFooter from "@/components/SiteFooter";
 import "./ThreeMTDetail.css";
-import { Sparkles, ExternalLink, ArrowLeft, ArrowRight } from "lucide-react";
 
 
 type PosterTimelineEvent = {
@@ -136,8 +132,6 @@ const [heroImageSrc, setHeroImageSrc] = useState("");
   useEffect(() => {
     let active = true;
 
-
-
   const loadPage = async () => {
     try {
       const data = await loadPublishedRoute("3mt");
@@ -203,8 +197,6 @@ const [heroImageSrc, setHeroImageSrc] = useState("");
   };
 }, []);
 
-
-
 const previewEvents = [
   ["27 ديسمبر 2026", "بداية التسجيل"],
   ["10 مارس 2027", "انتهاء التسجيل"],
@@ -244,153 +236,31 @@ const participationRequirements = (route?.requirements ?? [])
   .filter((item) => item.visible)
   .sort((a, b) => a.order - b.order);
 
-
-useEffect(() => {
-  const cards = document.querySelectorAll(
-  ".three-mt-page .three-mt-requirements-heading h2, " +
-  ".three-mt-page .three-mt-requirement, " +
-  ".three-mt-page .three-mt-registration"
-);
-  if (!("IntersectionObserver" in window)) {
-    cards.forEach((card) => card.classList.add("is-visible"));
-    return;
+  if (!isReady) {
+    return <TrackDetailLayout isEnglish={isEnglish} accent="#ff914d" />;
   }
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        entry.target.classList.toggle("is-visible", entry.isIntersecting);
-      });
-    },
-    { threshold: 0.15 }
-  );
-
-  cards.forEach((card) => observer.observe(card));
-
-  return () => observer.disconnect();
-}, [route]);
-
-if (!isReady) {
   return (
-    <main className="three-mt-page" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
-      <SiteHeader />
-      <div
-        aria-busy="true"
-        style={{
-          minHeight: "100vh",
-        }}
-      />
-    </main>
-  );
-}
-
-
-return (<>
-  <main className="three-mt-page" dir={isEnglish ? "ltr" : "rtl"} lang={isEnglish ? "en" : "ar"}>
-    <SiteHeader />
-
-<section className="three-mt-hero">
-  <div className="three-mt-hero-image" aria-hidden="true">
-    {heroImageSrc && (
-        <img src={heroImageSrc} alt="" />
-    )}
-  </div>
-
-  <div className="three-mt-hero-content">
-
-<Link
-  href="/#pathways"
-  className="detail-back hpc-pathways-back"
->
-  {isEnglish ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
-  {localize("الرجوع إلى المسارات")}
-</Link>
-
-    <span className="three-mt-eyebrow">{isEnglish ? t("threeMT.track") : "المسار 06"}</span>
-
-    <h1><PathwayName slug="3mt">
-      {route?.title || "مسار العرض البحثي في ثلاث دقائق"}
-    </PathwayName></h1>
-
-    <p className="three-mt-description">
-      {localize(route?.details || route?.description || "")}
-    </p>
-  </div>
-
-  <div className="three-mt-visual" aria-hidden="true">
-    <div className="three-mt-orbit" />
-    <div className="three-mt-visual-core">
-      RESEARCH
-    </div>
-  </div>
-</section>
-
-
-<section
-  className="three-mt-timeline"
-  aria-labelledby="poster-timeline-title"
->
-  <div className="three-mt-timeline-heading">
-    <span>{localize("رحلة المشاركة")}</span>
-    <h2 id="poster-timeline-title">{localize("الخط الزمني")}</h2>
-  </div>
-<div className="three-mt-timeline-main">
-
-  {timelineEvents.length > 0 ? (
-    <PosterTimeline events={timelineEvents.map(event => ({ ...event, date: localize(event.date), title: localize(event.title) }))} />
-  ) : (
-    <p>{localize("سيتم عرض المواعيد بعد نشرها من لوحة Admin.")}</p>
-  )}
-<section className="three-mt-requirements">
-  <div className="three-mt-requirements-heading">
-    <span>{localize("قبل المشاركة")}</span>
-    <h2>{localize("شروط التسجيل")}</h2>
-  </div>
-
-  {participationRequirements.length > 0 ? (
-
-<ol className="three-mt-requirements-list">
-  {participationRequirements.map((item, index) => (
-    <li
-      key={item.id}
-      className="three-mt-requirement"
+    <TrackDetailLayout
+      isEnglish={isEnglish}
+      accent="#ff914d"
+      hero={{
+        title: <PathwayName slug="3mt">{route?.title || "مسار العرض البحثي في ثلاث دقائق"}</PathwayName>,
+        description: localize(route?.details || route?.description || ""),
+        image: heroImageSrc,
+        label: isEnglish ? t("threeMT.track") : "المسار 06",
+        backLabel: localize("الرجوع إلى المسارات"),
+      }}
     >
-      <span className="three-mt-requirement-number">
-        {String(index + 1).padStart(2, "0")}
-      </span>
-      <p>{localize(item.text)}</p>
-    </li>
-  ))}
-</ol>
-  ) : (
-    <p>{localize("سيتم عرض شروط المشاركة بعد نشرها من لوحة Admin.")}</p>
-  )}
-</section>
-</div>
-<aside className="research-cta three-mt-registration">
-
-
-<span className="research-cta__number">
-  06 <i></i>
-</span>
-
-  <div className="research-cta__icon">
-    <Sparkles size={20} />
-  </div>
-
-
-<h2>{localize(route?.ctaTitle || "مهتم بالمشاركة؟")}</h2>
-
-<p>{localize(route?.ctaDescription || "سجل الآن")}</p>
-
-
-<LockedRegistrationAction />
-
-</aside>
-</section>
-
-  </main>
-  <SiteFooter />
-  </>
-);
+      <TrackParticipation
+        timeline={timelineEvents.length > 0 ? (
+          <PosterTimeline events={timelineEvents.map(event => ({ ...event, date: localize(event.date), title: localize(event.title) }))} />
+        ) : null}
+        requirements={participationRequirements}
+        localize={localize}
+        registrationTitle={localize(route?.ctaTitle || "مهتم بالمشاركة؟")}
+        registrationDescription={localize(route?.ctaDescription || "سجل الآن")}
+      />
+    </TrackDetailLayout>
+  );
 }

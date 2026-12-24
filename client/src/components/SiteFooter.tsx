@@ -32,7 +32,13 @@ function FooterCredits() {
 const conferencePortal = "https://hpcgate.ksau-hs.edu.sa/Home/Index";
 const conferenceCommunity = "https://chat.whatsapp.com/HXQhP4QKWGjKSLYh4JxITh";
 
-export default function SiteFooter({ homepage = false }: { homepage?: boolean }) {
+export default function SiteFooter({
+  homepage = false,
+  originalLogo = false,
+}: {
+  homepage?: boolean;
+  originalLogo?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const isEnglish = i18n.resolvedLanguage === "en";
 
@@ -116,7 +122,7 @@ export default function SiteFooter({ homepage = false }: { homepage?: boolean })
 
   if (homepage) {
     const media = `${import.meta.env.BASE_URL}images/hpc-home/`;
-    const logoUrl = footer.logoUrl || defaultShell.footer.logoUrl;
+    const logoUrl = originalLogo ? defaultShell.footer.logoUrl : footer.logoUrl || defaultShell.footer.logoUrl;
 
     return (
       <footer className="home-footer" dir={isEnglish ? "ltr" : "rtl"}>
@@ -125,8 +131,8 @@ export default function SiteFooter({ homepage = false }: { homepage?: boolean })
             <a href={import.meta.env.BASE_URL} className="home-footer__logo" aria-label={t("footer.backHome")}>
               {logoUrl === defaultShell.footer.logoUrl ? (
                 <picture>
-                  <source media="(max-width: 760px)" srcSet={`${media}mobile-footer-logo.png`} />
-                  <img src={`${media}desktop-footer-logo.png`} width="220" height="220" alt={title} loading="lazy" />
+                  {!originalLogo && <source media="(max-width: 760px)" srcSet={`${media}mobile-footer-logo.png`} />}
+                  <img src={originalLogo ? logoUrl : `${media}desktop-footer-logo.png`} width="220" height="220" alt={title} loading="lazy" />
                 </picture>
               ) : <img src={logoUrl} width="220" height="220" alt={title} loading="lazy" />}
             </a>
@@ -138,7 +144,7 @@ export default function SiteFooter({ homepage = false }: { homepage?: boolean })
               </a>
               <a className="home-footer__join" href={conferenceCommunity} target="_blank" rel="noopener noreferrer" aria-label={t("homepage.communityHeading")}>
                 {t("homepage.join")}
-                <img src={`${media}desktop-footer-join-icon.svg`} alt="" />
+                <img src={`${media}footer-whatsapp.svg`} alt="" />
               </a>
             </div>
             <p className="home-footer__description">{description}</p>
@@ -169,7 +175,7 @@ export default function SiteFooter({ homepage = false }: { homepage?: boolean })
                   : /(?:x|twitter)\.com\//i.test(item.href) ? "x" : null;
 
                 return (
-                  <a key={`${item.order}-${item.label}`} href={item.href} aria-label={label} target="_blank" rel="noopener noreferrer">
+                  <a key={`${item.order}-${item.label}`} href={item.href} aria-label={label} data-social-icon={icon ?? undefined} target="_blank" rel="noopener noreferrer">
                     {icon ? <img src={`${media}desktop-footer-social-${icon}.svg`} alt="" /> : item.icon}
                   </a>
                 );

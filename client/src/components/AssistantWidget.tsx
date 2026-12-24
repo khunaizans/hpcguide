@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { createResizeObserver } from "@/lib/browserCompat";
 import "./AssistantWidget.css";
 import { ArrowRight, Bot, BotMessageSquare, ChevronLeft, FileText, Image as ImageIcon, X } from "lucide-react";
 import { AssistantContent, AssistantQuestion, AnswerBlock, fallbackAssistant, loadAssistant } from "@/lib/assistant";
@@ -114,12 +115,13 @@ useEffect(() => {
     if (!isInside(event.target)) closeAssistant();
   };
   // Capture catches page/element scrolling, while message scrolling stays inside the widget.
-  document.addEventListener("pointerdown", onOutsideInteraction, { capture: true, passive: true });
+  const pressEvents = typeof PointerEvent === "function" ? ["pointerdown"] : ["touchstart", "mousedown"];
+  pressEvents.forEach(type => document.addEventListener(type, onOutsideInteraction, { capture: true, passive: true }));
   document.addEventListener("wheel", onOutsideInteraction, { capture: true, passive: true });
   document.addEventListener("focusin", onOutsideInteraction, true);
   window.addEventListener("scroll", onOutsideInteraction, { capture: true, passive: true });
   return () => {
-    document.removeEventListener("pointerdown", onOutsideInteraction, true);
+    pressEvents.forEach(type => document.removeEventListener(type, onOutsideInteraction, true));
     document.removeEventListener("wheel", onOutsideInteraction, true);
     document.removeEventListener("focusin", onOutsideInteraction, true);
     window.removeEventListener("scroll", onOutsideInteraction, true);
@@ -219,7 +221,8 @@ useLayoutEffect(() => {
         2
       );
 
-      const maximum = Math.max(225, window.innerHeight - 120);
+      const viewportHeight = Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight);
+      const maximum = Math.max(225, viewportHeight - 120);
 
       const nextHeight = Math.min(
         maximum,
@@ -232,20 +235,19 @@ useLayoutEffect(() => {
     });
   };
 
-  const observer =
-  typeof ResizeObserver === "function"
-    ? new ResizeObserver(updateHeight)
-    : null;
+  const observer = createResizeObserver(updateHeight);
 
   observer?.observe(content);
   updateHeight();
 
   window.addEventListener("resize", updateHeight);
+  window.visualViewport?.addEventListener("resize", updateHeight);
 
   return () => {
     observer?.disconnect();
     cancelAnimationFrame(frameId);
     window.removeEventListener("resize", updateHeight);
+    window.visualViewport?.removeEventListener("resize", updateHeight);
   };
 }, [
   open,
@@ -286,7 +288,7 @@ const pathwayQuestions = activePathway
 <header><div className="assistant-popup-brand"><span><BotMessageSquare size={23} /></span><div><b>{localize(content.name)}</b><small>{localize("دليلك لكل ما يخص المؤتمر")}</small></div></div><button onClick={() => closeAssistant()} aria-label={localize("إغلاق")}>
   <X size={18} />
 </button></header><div className="assistant-popup-body">
-  <div ref={bodyContentRef} className="assistant-popup-content">{selected ? <><div className="assistant-question-selected">{localize(selected.question)}</div><div className="assistant-answer">{selected.answer.map((block, index) => index === contactLinkIndex ? <div className="assistant-contact-buttons" key={`${block.type}-${index}`}><Block block={block} localize={localize} /><a className="assistant-answer-link" href={emailHref}>{t("chatbotContact.email")}<ChevronLeft size={16} /></a></div> : <Block key={`${block.type}-${index}`} block={block} localize={localize} />)} </div>
+  <div ref={bodyContentRef} className="assistant-popup-content" data-pathways-list={!selected && chatPage === "pathways" ? "" : undefined}>{selected ? <><div className="assistant-question-selected">{localize(selected.question)}</div><div className="assistant-answer">{selected.answer.map((block, index) => index === contactLinkIndex ? <div className="assistant-contact-buttons" key={`${block.type}-${index}`}><Block block={block} localize={localize} /><a className="assistant-answer-link" href={emailHref}>{t("chatbotContact.email")}<ChevronLeft size={16} /></a></div> : <Block key={`${block.type}-${index}`} block={block} localize={localize} />)} </div>
 <div className="assistant-action-buttons">
   
 {chatPage === "questions" && (

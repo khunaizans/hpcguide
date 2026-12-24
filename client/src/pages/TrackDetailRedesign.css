@@ -1,5 +1,6 @@
 main.track-detail-redesign {
   --track-navy: #1b2e40;
+  --track-hero-shade-direction: to left;
   --track-cyan: #5fd0da;
   --track-gutter: clamp(20px, 6.667vw, 96px);
   --track-content-width: min(1248px, calc(100% - 2 * var(--track-gutter)));
@@ -15,11 +16,15 @@ main.track-detail-redesign {
   font-family: "Thmanyah Sans", Tahoma, Arial, sans-serif;
 }
 
+.track-detail-redesign[dir="ltr"] {
+  --track-hero-shade-direction: to right;
+}
+
 .track-detail-header {
   height: 104px;
 }
 
-.track-detail-header:has(.shell-header-height--compact) {
+.track-detail-header[data-header-height="compact"] {
   height: 90px;
 }
 
@@ -29,7 +34,7 @@ main.track-detail-redesign {
   color: white;
 }
 
-.track-detail-redesign > :is(.scientific-program-hero, .clinical-skills-hero) {
+.track-detail-redesign > :is(.scientific-program-hero, .clinical-skills-hero, .track-detail-hero) {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -43,7 +48,7 @@ main.track-detail-redesign {
   color: white;
 }
 
-.track-detail-redesign :is(.scientific-program-hero-image, .clinical-skills-hero-image) {
+.track-detail-redesign :is(.scientific-program-hero-image, .clinical-skills-hero-image, .track-detail-hero-image) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -52,28 +57,24 @@ main.track-detail-redesign {
   -webkit-mask-image: none;
 }
 
-.track-detail-redesign :is(.scientific-program-hero-image, .clinical-skills-hero-image) img {
+.track-detail-redesign :is(.scientific-program-hero-image, .clinical-skills-hero-image, .track-detail-hero-image) img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   opacity: 1 !important;
 }
 
-main.track-detail-redesign > :is(.scientific-program-hero, .clinical-skills-hero) > :is(.scientific-program-hero-image, .clinical-skills-hero-image)::after {
+main.track-detail-redesign > :is(.scientific-program-hero, .clinical-skills-hero, .track-detail-hero) > :is(.scientific-program-hero-image, .clinical-skills-hero-image, .track-detail-hero-image)::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: url("/images/hpc-track-details/hero-fade.svg") center / 100% 100% no-repeat,
-    url("/images/hpc-track-details/hero-shade.svg") center / 100% 100% no-repeat;
+  background: linear-gradient(to bottom, rgb(27 46 64 / 0%) 55%, var(--track-navy)),
+    linear-gradient(var(--track-hero-shade-direction), rgb(27 46 64 / 88%), rgb(27 46 64 / 60%) 45%, rgb(27 46 64 / 10%));
 }
 
-.track-detail-redesign[dir="ltr"] :is(.scientific-program-hero-image, .clinical-skills-hero-image)::after {
-  transform: scaleX(-1);
-}
-
-.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content) {
+.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content, .track-detail-hero-content) {
   position: relative;
   z-index: 2;
   flex: none;
@@ -84,11 +85,11 @@ main.track-detail-redesign > :is(.scientific-program-hero, .clinical-skills-hero
   text-shadow: none;
 }
 
-.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content)::before {
+.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content, .track-detail-hero-content)::before {
   content: none;
 }
 
-main.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content) .detail-back {
+main.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content, .track-detail-hero-content) .detail-back {
   display: inline-flex !important;
   align-items: center;
   gap: 12px;
@@ -104,11 +105,11 @@ main.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skill
   line-height: 1.8;
 }
 
-.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content) .detail-back:hover {
+.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content, .track-detail-hero-content) .detail-back:hover {
   background: rgb(255 255 255 / 17%);
 }
 
-.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content) :is(.scientific-program-pathway-number, .clinical-skills-eyebrow) {
+.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skills-hero-content, .track-detail-hero-content) :is(.scientific-program-pathway-number, .clinical-skills-eyebrow, .track-detail-eyebrow) {
   display: block;
   margin: 0 0 2px !important;
   color: #bde8a9 !important;
@@ -117,7 +118,7 @@ main.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skill
   line-height: 1.6;
 }
 
-.track-detail-redesign :is(.scientific-program-hero, .clinical-skills-hero) h1 {
+.track-detail-redesign :is(.scientific-program-hero, .clinical-skills-hero, .track-detail-hero) h1 {
   max-width: 100%;
   margin: 0 0 14px;
   color: white;
@@ -127,7 +128,7 @@ main.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skill
   line-height: 1.35;
 }
 
-.track-detail-redesign :is(.scientific-program-description, .clinical-skills-description) {
+.track-detail-redesign :is(.scientific-program-description, .clinical-skills-description, .track-detail-description) {
   max-width: 724px;
   margin: 0;
   color: white;
@@ -135,7 +136,7 @@ main.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skill
   line-height: 1.8;
 }
 
-.track-detail-redesign > :is(.scientific-program-board, .clinical-skills-timeline) {
+.track-detail-redesign > :is(.scientific-program-board, .clinical-skills-timeline, .track-detail-body) {
   padding-block: var(--track-section-padding) var(--track-end-padding);
   background: var(--track-navy) url("/images/hpc-track-details/track-background.svg") center / 100% 100% no-repeat;
   color: white;
@@ -404,7 +405,7 @@ main.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skill
 
 @media (max-width: 900px) {
   .track-detail-header,
-  .track-detail-header:has(.shell-header-height--compact) {
+  .track-detail-header[data-header-height="compact"] {
     height: 80px;
   }
 }
@@ -416,16 +417,16 @@ main.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skill
     --track-end-padding: 64px;
   }
 
-  .track-detail-redesign > :is(.scientific-program-hero, .clinical-skills-hero) {
+  .track-detail-redesign > :is(.scientific-program-hero, .clinical-skills-hero, .track-detail-hero) {
     min-height: 499px;
     padding: 120px 0 40px;
   }
 
-  .track-detail-redesign :is(.scientific-program-hero, .clinical-skills-hero) h1 {
+  .track-detail-redesign :is(.scientific-program-hero, .clinical-skills-hero, .track-detail-hero) h1 {
     font-size: 30px;
   }
 
-  .track-detail-redesign :is(.scientific-program-description, .clinical-skills-description) {
+  .track-detail-redesign :is(.scientific-program-description, .clinical-skills-description, .track-detail-description) {
     font-size: 18px;
   }
 
