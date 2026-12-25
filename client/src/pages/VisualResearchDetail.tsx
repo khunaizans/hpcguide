@@ -247,6 +247,7 @@ if (routeTheme) {
       key={slug}
       isEnglish={isEnglish}
       accent={accent}
+      registrationHover="#172493"
       loadingLabel={loadingLabel}
       hero={{
         title: <PathwayName slug={slug} number={labelNumber}>{route?.title ?? track?.title ?? ""}</PathwayName>,

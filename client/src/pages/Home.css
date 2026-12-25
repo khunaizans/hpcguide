@@ -664,12 +664,16 @@ main.home-page > section#strategic-goals {
   direction: inherit;
   margin: 0;
   color: inherit;
-  font-size: inherit;
-  text-align: end;
+  text-align: center;
   transform: none;
 }
 
-.home-footer .footer-credits :is(strong, span) { color: inherit; }
+@media (min-width: 761px) {
+  .home-footer .footer-credits__text {
+    position: relative;
+    left: var(--footer-credits-shift, 0px);
+  }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .home-page :is(.home-identity, .home-tracks, .home-venue) .home-reveal:not([data-reveal="instant"]):not([data-header-entrance]) {
@@ -871,5 +875,4 @@ main.home-page > section#strategic-goals {
   .home-footer__socials { justify-content: center; }
   .home-footer__socials a { width: 80px; height: 80px; }
   .home-footer__base { flex-direction: column-reverse; align-items: center; gap: 22px; padding-top: 14px; }
-  .home-footer .footer-credits { text-align: center; }
 }

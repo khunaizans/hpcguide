@@ -1,5 +1,6 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { createResizeObserver } from "@/lib/browserCompat";
 import { defaultShell } from "@/lib/siteShell";
 import { usePublicShell } from "@/contexts/PublicShellContext";
 
@@ -19,12 +20,42 @@ function FooterBrand({
 
 function FooterCredits() {
   const { t } = useTranslation();
+  const creditsRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const credits = creditsRef.current;
+    const footer = credits?.closest(".home-footer");
+    const socials = footer?.querySelector(".home-footer__socials");
+    const linkedIn = socials?.querySelector('a[href*="linkedin.com/" i]');
+    const x = socials?.querySelector('a[href*="x.com/" i], a[href*="twitter.com/" i]');
+    if (!credits || !footer || !socials || !linkedIn || !x) return;
+
+    const alignCredits = () => {
+      const linkedInBox = linkedIn.getBoundingClientRect();
+      const xBox = x.getBoundingClientRect();
+      const iconsCenter = (Math.min(linkedInBox.left, xBox.left) + Math.max(linkedInBox.right, xBox.right)) / 2;
+      const creditBox = credits.getBoundingClientRect();
+      const creditsCenter = creditBox.left + creditBox.width / 2;
+      credits.style.setProperty("--footer-credits-shift", `${iconsCenter - creditsCenter}px`);
+    };
+
+    alignCredits();
+    const observer = createResizeObserver(alignCredits);
+    observer?.observe(footer);
+    observer?.observe(socials);
+    observer?.observe(credits);
+    window.addEventListener("resize", alignCredits);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", alignCredits);
+      credits.style.removeProperty("--footer-credits-shift");
+    };
+  });
 
   return (
-    <div className="footer-credits">
-      <strong>{t("footer.credits")}</strong>
-      <span>{t("footer.names1")}</span>
-      <span>{t("footer.names2")}</span>
+    <div className="footer-credits" ref={creditsRef}>
+      <span className="footer-credits__text">{t("footer.credits")}</span>
     </div>
   );
 }

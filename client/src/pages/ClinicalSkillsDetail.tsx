@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
 import { createIntersectionObserver } from "@/lib/browserCompat";
 import PathwayName from "@/components/PathwayName";
-import LockedRegistrationAction from "@/components/LockedRegistrationAction";
+import TrackRegistrationAction from "@/components/TrackRegistrationAction";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import {
@@ -337,7 +337,7 @@ if (isLoading) {
 
 
 
- <LockedRegistrationAction />
+ <TrackRegistrationAction />
 
 </aside>
 

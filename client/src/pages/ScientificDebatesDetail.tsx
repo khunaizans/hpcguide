@@ -201,6 +201,7 @@ const debatesImageSrc = getMediaUrl(debatesImage);
     <TrackDetailLayout
       isEnglish={isEnglish}
       accent="#62b4ff"
+      registrationHover="#172493"
       hero={{
         title: <PathwayName slug="scientific-debates">{route?.title || "مسار المناظرات العلمية"}</PathwayName>,
         description: localize(route?.details || route?.description || ""),

@@ -196,6 +196,7 @@ setResearchImage(
     <TrackDetailLayout
       isEnglish={isEnglish}
       accent="#4ec6b1"
+      registrationHover="#278C81"
       hero={{
         title: <PathwayName slug="research-opportunities">{localize("مسار الفرص البحثية")}</PathwayName>,
         description: localize(content.description),

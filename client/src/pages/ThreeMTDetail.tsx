@@ -244,6 +244,7 @@ const participationRequirements = (route?.requirements ?? [])
     <TrackDetailLayout
       isEnglish={isEnglish}
       accent="#ff914d"
+      registrationHover="#C9682F"
       hero={{
         title: <PathwayName slug="3mt">{route?.title || "مسار العرض البحثي في ثلاث دقائق"}</PathwayName>,
         description: localize(route?.details || route?.description || ""),

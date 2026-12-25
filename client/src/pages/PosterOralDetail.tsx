@@ -202,6 +202,7 @@ const posterImageSrc = getMediaUrl(posterImage);
     <TrackDetailLayout
       isEnglish={isEnglish}
       accent="#ffd067"
+      registrationHover="#172493"
       hero={{
         title: <PathwayName slug="posters-research">{route?.title || "مسار الملصقات والعروض الشفهية"}</PathwayName>,
         description: localize(route?.details || route?.description || ""),

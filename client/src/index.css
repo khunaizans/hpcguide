@@ -646,17 +646,19 @@ main.home-page > .hero-section + .about-section::before {
 }
 
 .footer-credits {
-
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
   text-align: center;
   direction: rtl;
-  font-size: 12px;
-  line-height: 1.8;
+  font-family: "Thmanyah Sans", Tahoma, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.6;
   transform: translateX(-100px);
 }
+
 /* Footer - Mobile Only */
 @media (max-width: 768px) {
 
@@ -690,11 +692,7 @@ main.home-page > .hero-section + .about-section::before {
     align-items: center;
     text-align: center;
     max-width: 100%;
-    font-size: 11px;
     white-space: normal;
-  }
-
-  .footer-credits span {
     overflow-wrap: anywhere;
   }
 

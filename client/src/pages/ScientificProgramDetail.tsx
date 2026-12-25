@@ -93,7 +93,10 @@ const heroImageSrc = (() => {
           </p>
         </article>
       </div>
-      <TrackRegistration title={localize("مهتم بالمشاركة؟")} description={localize("اطّلع على تفاصيل البرنامج العلمي وفرص المشاركة.")} />
+      <TrackRegistration
+        title={localize("مهتم بالمشاركة؟")}
+        description={localize("اطّلع على تفاصيل البرنامج العلمي وفرص المشاركة.")}
+      />
     </TrackDetailLayout>
   );
 }

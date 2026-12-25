@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
-import LockedRegistrationAction from "@/components/LockedRegistrationAction";
+import TrackRegistrationAction from "@/components/TrackRegistrationAction";
 import SiteFooter from "@/components/SiteFooter";
 import { createIntersectionObserver } from "@/lib/browserCompat";
 import TrackDetailHeader from "./TrackDetailHeader";
@@ -17,12 +17,13 @@ type TrackHero = {
 type TrackDetailLayoutProps = {
   isEnglish: boolean;
   accent: string;
+  registrationHover?: string;
   hero?: TrackHero;
   loadingLabel?: string;
   children?: ReactNode;
 };
 
-export default function TrackDetailLayout({ isEnglish, accent, hero, loadingLabel, children }: TrackDetailLayoutProps) {
+export default function TrackDetailLayout({ isEnglish, accent, registrationHover, hero, loadingLabel, children }: TrackDetailLayoutProps) {
   const main = useRef<HTMLElement>(null);
   const ready = Boolean(hero);
   const BackArrow = isEnglish ? ArrowLeft : ArrowRight;
@@ -55,7 +56,7 @@ export default function TrackDetailLayout({ isEnglish, accent, hero, loadingLabe
         className="track-detail-redesign track-detail-unified"
         dir={isEnglish ? "ltr" : "rtl"}
         lang={isEnglish ? "en" : "ar"}
-        style={{ "--track-accent": accent } as CSSProperties}
+        style={{ "--track-accent": accent, "--registration-hover": registrationHover } as CSSProperties}
       >
         <TrackDetailHeader />
         {hero ? (
@@ -88,7 +89,7 @@ export function TrackRegistration({ title, description }: { title: string; descr
     <aside className="track-detail-registration" data-track-reveal>
       <h2>{title}</h2>
       <p>{description}</p>
-      <LockedRegistrationAction />
+      <TrackRegistrationAction />
     </aside>
   );
 }

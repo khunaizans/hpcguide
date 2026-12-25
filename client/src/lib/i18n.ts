@@ -122,9 +122,7 @@ const resources = {
       footer: {
         title: "مؤتمر التخصصات الصحية",
         description: "نلتقي لنحوّل المعرفة إلى أثر.",
-        credits: "عمل وإشراف:",
-        names1: "عبدالإله الهويشل، ساره القصيّر",
-        names2: "سليمان الخنيزان، رهف الحربي، دانه العتيبي",
+        credits: "إعداد قادة HPC 11",
         backHome: "العودة للرئيسية",
       },
     },
@@ -775,9 +773,7 @@ const resources = {
       footer: {
         title: "Health Professions Conference",
         description: "We come together to turn knowledge into impact.",
-        credits: "Produced and Supervised by:",
-        names1: "Abdulelah Alhawashal, Sara Alqasair",
-        names2: "Sulaiman Alkhunaizan, Rahaf Alharbi, Danah Alotaibi",
+        credits: "Prepared by HPC 11 Leaders",
         backHome: "Back to Home",
       },
     },

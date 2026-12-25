@@ -233,23 +233,52 @@ main.track-detail-redesign :is(.scientific-program-hero-content, .clinical-skill
   line-height: 1.8;
 }
 
-.track-detail-redesign .track-detail-registration .hpc-registration-disabled {
+.track-detail-redesign .track-detail-registration .track-registration-link {
   width: 100%;
   min-height: 54px;
   border-radius: 12px;
-  background: #e8dcfa !important;
-  color: #5a3a93 !important;
   font-family: inherit;
   font-size: 17px;
   font-weight: 700;
-  opacity: 1 !important;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 19px;
+  text-decoration: none;
 }
 
-.track-detail-redesign .track-detail-registration .hpc-registration-disabled svg {
-  display: none;
+.track-detail-registration .track-registration-link:hover {
+  background: var(--registration-hover, #8f46df);
 }
 
-.track-detail-redesign .track-detail-registration .hpc-registration-opening {
+.track-detail-registration .track-registration-link:active {
+  transform: scale(.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-detail-registration .track-registration-link:is(:hover, :active) {
+    transform: none;
+  }
+}
+
+.track-registration-deadline {
+  display: block;
+  text-align: center;
+}
+
+/* Keep the space previously occupied by the two-line registration note. */
+@media (min-width: 761px), (max-width: 372px) {
+  .track-registration-deadline {
+    min-block-size: 3.4em;
+  }
+}
+
+@media (max-width: 383px) {
+  .track-detail-redesign[dir="ltr"] .track-registration-deadline {
+    min-block-size: 3.4em;
+  }
+}
+
+.track-detail-redesign .track-detail-registration .track-registration-deadline {
   margin-top: 10px !important;
   color: var(--track-navy) !important;
   font-size: 15px !important;
