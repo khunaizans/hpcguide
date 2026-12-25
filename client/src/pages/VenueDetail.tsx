@@ -126,7 +126,8 @@ export function VenueMap({ venueName, query, sectionLabel, frameTitle }: VenueMa
   const { t, i18n } = useTranslation();
   const encodedQuery = encodeURIComponent(query);
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
-  const MapArrow = i18n.resolvedLanguage === "en" ? ArrowUpRight : ArrowUpLeft;
+  const isEnglish = i18n.resolvedLanguage === "en";
+  const MapArrow = isEnglish ? ArrowUpRight : ArrowUpLeft;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [mapRequested, setMapRequested] = useState(false);
 
@@ -168,7 +169,7 @@ export function VenueMap({ venueName, query, sectionLabel, frameTitle }: VenueMa
         </div>
         {mapRequested && (
           <iframe
-            src={`https://www.google.com/maps?q=${encodedQuery}&z=17&output=embed`}
+            src={`https://www.google.com/maps?q=${encodedQuery}&z=17&output=embed${isEnglish ? "&hl=en" : ""}`}
             title={frameTitle}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"

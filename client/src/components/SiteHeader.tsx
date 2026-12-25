@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 import { usePublicShell } from "@/contexts/PublicShellContext";
 import type { HomeIntent, HomeNavigation } from "@/lib/homeScroll";
 import { flushSync } from "react-dom";
-import { animateElement, createResizeObserver, replaceHistoryState, scrollInstantly, verticalTranslation } from "@/lib/browserCompat";
+import { animateElement, createResizeObserver, replaceHistoryState, scrollToSection, verticalTranslation } from "@/lib/browserCompat";
+import { translatePublicCopy } from "@/lib/publicCopy";
 
 let headerArrivalToken = 0;
 let headerArrivalAnimation: Animation | null = null;
@@ -172,6 +173,8 @@ activeHeaderAnimation = animateElement(target,
   const itemRefs = useRef<Record<string, HTMLElement | null>>({}); const [indicator, setIndicator] = useState({ left: 0, width: 0, top: 0 });
 const { i18n, t } = useTranslation();
 const currentLanguage = i18n.resolvedLanguage === "en" ? "en" : "ar";
+const english = currentLanguage === "en";
+const headerCopy = i18n.getResourceBundle("en", "translation").publicCopy;
 
 const toggleLanguage = (language: "en" | "ar") => {
   void i18n.changeLanguage(language);
@@ -203,8 +206,8 @@ const links = (snapshot?.shell.header.links ?? [])
       ...item,
       href: item.kind === "section" ? sectionHref : item.href,
       label:
-        currentLanguage === "en"
-          ? navigationTranslations[sectionHref] ?? item.label
+        english
+          ? translatePublicCopy(item.labelEn?.trim() || navigationTranslations[sectionHref] || item.label, headerCopy)
           : item.label,
     };
   });
@@ -217,91 +220,89 @@ useEffect(() => {
     .filter(item => item.kind === "section")
     .map(item => item.href.replace(/^\/?#/, ""));
   const header = navRef.current?.closest(".site-header");
+  const main = header?.closest(".home-page");
+  const sectionTops = new Map<string, number>();
+  let headerHeight = 0;
+  let layoutDirty = true;
   let frame = 0;
   let scrollSettle: number | undefined;
 
+  const measureLayout = (scrollY: number) => {
+    headerHeight = header?.getBoundingClientRect().height ?? 0;
+    sectionTops.clear();
+    for (const id of sectionIds) {
+      const section = document.getElementById(id);
+      if (section) sectionTops.set(id, section.getBoundingClientRect().top + scrollY);
+    }
+    layoutDirty = false;
+  };
+
   const updateActiveSection = () => {
     frame = 0;
-    const headerHeight = header?.getBoundingClientRect().height ?? 0;
+    const scrollY = window.scrollY;
+    if (layoutDirty || !resizeObserver) measureLayout(scrollY);
+    const pendingId = headerScrollTarget.current;
 
-
-const pendingId = headerScrollTarget.current;
-
-if (pendingId) {
-  const target = document.getElementById(pendingId);
-
-  const reached =
-    pendingId === "hero"
-      ? window.scrollY <= 4
-      : target !== null &&
-        Math.abs(
-          target.getBoundingClientRect().top - headerHeight
-        ) <= 5;
-
-  if (!reached) return;
-
-  headerScrollTarget.current = null;
-}
-
-    const threshold = headerHeight + 30;
-
-    let currentSection = "hero";
-
-    for (const id of sectionIds) {
-      const element = document.getElementById(id);
-
-      if (
-        element &&
-        element.getBoundingClientRect().top <= threshold
-      ) {
-        currentSection = id;
-      }
+    if (pendingId) {
+      const target = sectionTops.get(pendingId);
+      const reached = pendingId === "hero"
+        ? scrollY <= 4
+        : target !== undefined && Math.abs(target - scrollY - headerHeight) <= 5;
+      if (!reached) return;
+      headerScrollTarget.current = null;
     }
 
+    const threshold = scrollY + headerHeight + 30;
+    let currentSection = "hero";
+    sectionTops.forEach((top, id) => {
+      if (top <= threshold) currentSection = id;
+    });
     setActiveSection(currentSection);
   };
 
   const scheduleActiveSection = () => {
     if (!frame) frame = requestAnimationFrame(updateActiveSection);
   };
+  const invalidateLayout = () => {
+    layoutDirty = true;
+    scheduleActiveSection();
+  };
+  const handleScrollEnd = () => {
+    window.clearTimeout(scrollSettle);
+    headerScrollTarget.current = null;
+    scheduleActiveSection();
+  };
   const handleScroll = () => {
     if (headerScrollTarget.current) {
-      // Some web views do not dispatch scrollend when a smooth scroll is interrupted.
+      // Some web views do not dispatch scrollend after an interrupted smooth scroll.
       window.clearTimeout(scrollSettle);
       scrollSettle = window.setTimeout(handleScrollEnd, 120);
     }
     scheduleActiveSection();
   };
-  window.addEventListener("scroll", handleScroll, {
-    passive: true,
-  });
 
-
-const handleScrollEnd = () => {
-    window.clearTimeout(scrollSettle);
-  headerScrollTarget.current = null;
-  scheduleActiveSection();
-};
-
-window.addEventListener("scrollend", handleScrollEnd);
-
+  const resizeObserver = createResizeObserver(invalidateLayout);
+  if (header) resizeObserver?.observe(header);
+  if (main) {
+    resizeObserver?.observe(main);
+    main.querySelectorAll(":scope > section").forEach(section => resizeObserver?.observe(section));
+  }
+  document.fonts?.addEventListener?.("loadingdone", invalidateLayout);
+  window.addEventListener("resize", invalidateLayout);
+  window.addEventListener("scroll", handleScroll, { passive: true });
+  window.addEventListener("scrollend", handleScrollEnd);
   updateActiveSection();
 
   return () => {
     cancelAnimationFrame(frame);
     window.clearTimeout(scrollSettle);
-    window.removeEventListener(
-      "scroll",
-      handleScroll
-    );
-     window.removeEventListener(
-    "scrollend",
-    handleScrollEnd
-    );
+    resizeObserver?.disconnect();
+    document.fonts?.removeEventListener?.("loadingdone", invalidateLayout);
+    window.removeEventListener("resize", invalidateLayout);
+    window.removeEventListener("scroll", handleScroll);
+    window.removeEventListener("scrollend", handleScrollEnd);
   };
-
-
-}, [isHome, shell.header.links, contentReady]);
+}, [isHome, shell.header.links, contentReady, currentLanguage]);
 
   useLayoutEffect(() => {
     const nav = navRef.current;
@@ -373,11 +374,7 @@ headerScrollTarget.current =
     ? id
     : null;
 
-  if (homepage && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    scrollInstantly(Math.max(0, top));
-  } else {
-    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-  }
+  scrollToSection(Math.max(0, top));
 
   return;
 }
@@ -502,13 +499,13 @@ useEffect(() => {
             }
           }}
           aria-expanded={homepage ? menuOpen : undefined}
-          aria-label={homepage && currentLanguage === "en" ? (menuOpen ? "Close menu" : "Open menu") : "فتح القائمة"}
+          aria-label={english ? (menuOpen ? "Close menu" : "Open menu") : "فتح القائمة"}
         >
           {menuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
       )}
       {snapshot ? (
-        <a className="header-logo" href={import.meta.env.BASE_URL} aria-label={homepage ? t("footer.backHome") : "العودة للرئيسية"} onClick={goHome}>
+        <a className="header-logo" href={import.meta.env.BASE_URL} aria-label={homepage || english ? t("footer.backHome") : "العودة للرئيسية"} onClick={goHome}>
           <div className="brand-mark brand-mark--compact">
             <HeaderLogo key={logoUrl} url={logoUrl} />
           </div>
@@ -521,7 +518,7 @@ useEffect(() => {
         onAnimationEnd={menuClosing ? event => {
           if (event.target === event.currentTarget && event.animationName === "hpcMobileMenuClose") setMenuClosing(false);
         } : undefined}
-        aria-label={homepage && currentLanguage === "en" ? "Main navigation" : "التنقل الرئيسي"}
+        aria-label={english ? "Main navigation" : "التنقل الرئيسي"}
       >{links.map((item) => { const href = !isHome && item.kind === "section"
   ? import.meta.env.BASE_URL + item.href
   : item.href; return <a ref={(node) => { itemRefs.current[item.href] = node; }} key={`${item.order}-${item.href}`} href={href}
@@ -553,11 +550,11 @@ onClick={(event) => {
     aria-hidden="true"
   />
 )}
-</nav>{snapshot?.shell.header.buttons.filter((button) => button.visible).sort((a, b) => a.order - b.order).map((button) => <a className="header-chat" key={button.order} href={button.href}>{button.label}</a>)}
+</nav>{snapshot?.shell.header.buttons.filter((button) => button.visible).sort((a, b) => a.order - b.order).map((button) => <a className="header-chat" key={button.order} href={button.href}>{english ? translatePublicCopy(button.labelEn?.trim() || button.label, headerCopy) : button.label}</a>)}
 <div
   className="site-language-switch"
   role="group"
-  aria-label="Language / اللغة"
+  aria-label={english ? "Language" : "Language / اللغة"}
   dir="ltr"
   data-language={currentLanguage}
   onKeyDown={(event) => {
@@ -569,7 +566,7 @@ onClick={(event) => {
   }}
 >
   <button type="button" lang="en" aria-label="Switch to English" aria-pressed={currentLanguage === "en"} onClick={() => toggleLanguage("en")}>EN</button>
-  <button type="button" lang="ar" aria-label="التبديل إلى العربية" aria-pressed={currentLanguage === "ar"} onClick={() => toggleLanguage("ar")}>AR</button>
+  <button type="button" lang={english ? "en" : "ar"} aria-label={english ? "Switch to Arabic" : "التبديل إلى العربية"} aria-pressed={currentLanguage === "ar"} onClick={() => toggleLanguage("ar")}>AR</button>
 </div>
 </div></header>;
   return frameClassName

@@ -1,8 +1,10 @@
+import { translatePublicCopy, translatePublicDate } from "@/lib/publicCopy";
+import { useTimelineReveal } from "@/hooks/useTimelineReveal";
 import { useTranslation } from "react-i18next";
 import TrackDetailLayout, { TrackParticipation } from "./TrackDetailLayout";
 import PathwayName from "@/components/PathwayName";
 import { getMediaUrl } from "@/lib/mediaUrl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   loadPublishedRoute,
   routeToPathway,
@@ -53,63 +55,7 @@ export const researchOpportunityContent = {
 
 
 function Timeline({ events }: { events: ResearchTimelineEvent[] }) {
-  const [visibleCount, setVisibleCount] = useState(0);
-  const eventRefs = useRef<Array<HTMLLIElement | null>>([]);
-
-useEffect(() => {
-
-const updateTimeline = () => {
-  const viewportHeight = window.innerHeight;
-  const isMobile = window.innerWidth <= 760;
-
-  if (isMobile) {
-    const count = eventRefs.current
-      .slice(0, events.length)
-      .filter(
-        (element) =>
-          element &&
-          element.getBoundingClientRect().top <
-            viewportHeight * 0.55
-      ).length;
-
-    setVisibleCount(count);
-    return;
-  }
-
-  const firstEvent = eventRefs.current[0];
-  if (!firstEvent) return;
-
-  const top = firstEvent.getBoundingClientRect().top;
-
-  // Longer scroll distance for sequential reveal
-  const start = viewportHeight * 0.95;
-  const end = viewportHeight * 0.20;
-
-  const progress = Math.max(
-    0,
-    Math.min(1, (start - top) / (start - end))
-  );
-
-  const count = Math.min(
-    events.length,
-    Math.ceil(progress * events.length)
-  );
-
-  setVisibleCount(count);
-};
-
-  window.addEventListener("scroll", updateTimeline, {
-    passive: true,
-  });
-  window.addEventListener("resize", updateTimeline);
-
-  updateTimeline();
-
-  return () => {
-    window.removeEventListener("scroll", updateTimeline);
-    window.removeEventListener("resize", updateTimeline);
-  };
-}, [events.length]);
+  const { visibleCount, eventRefs } = useTimelineReveal(events.length, 0.55, 0.20);
 
   return (
     <ol className="research-timeline" style={{ "--research-progress": `${Math.min(100, (visibleCount / events.length) * 100)}%` } as React.CSSProperties}>
@@ -128,8 +74,7 @@ export default function ResearchOpportunityDetail() {
   const isEnglish = i18n.resolvedLanguage === "en";
   const resources = i18n.getResourceBundle("en", "translation");
   const copy = { ...resources.posterOral, ...resources.debateTrack.copy, ...resources.researchOpportunities.copy } as Record<string, string>;
-  const normalize = (text: string) => text.normalize("NFKC").replace(/[\u0640\u064b-\u065f\u0670]/g, "").trim().replace(/\s+/g, " ");
-  const localize = (text: string) => isEnglish ? Object.entries(copy).find(([key]) => normalize(key) === normalize(text))?.[1] ?? text : text;
+  const localize = (text: string) => isEnglish ? translatePublicCopy(text, copy) : text;
   const [content, setContent] = useState(researchOpportunityContent);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -206,7 +151,7 @@ setResearchImage(
       }}
     >
       <TrackParticipation
-        timeline={<Timeline events={content.events.map(event => ({ ...event, date: localize(event.date), title: localize(event.title) }))} />}
+        timeline={<Timeline events={content.events.map(event => ({ ...event, date: isEnglish ? translatePublicDate(event.date) : event.date, title: localize(event.title) }))} />}
         timelineTitle={localize(content.timelineTitle)}
         requirements={content.requirements}
         requirementsLabel={isEnglish ? t("researchOpportunities.before") : "قبل أن تبدأ"}

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { createResizeObserver } from "@/lib/browserCompat";
 import { defaultShell } from "@/lib/siteShell";
 import { usePublicShell } from "@/contexts/PublicShellContext";
+import { translatePublicCopy } from "@/lib/publicCopy";
 
 function FooterBrand({
   english,
@@ -26,8 +27,8 @@ function FooterCredits() {
     const credits = creditsRef.current;
     const footer = credits?.closest(".home-footer");
     const socials = footer?.querySelector(".home-footer__socials");
-    const linkedIn = socials?.querySelector('a[href*="linkedin.com/" i]');
-    const x = socials?.querySelector('a[href*="x.com/" i], a[href*="twitter.com/" i]');
+    const linkedIn = socials?.querySelector('[data-social-icon="linkedin"]');
+    const x = socials?.querySelector('[data-social-icon="x"]');
     if (!credits || !footer || !socials || !linkedIn || !x) return;
 
     const alignCredits = () => {
@@ -60,8 +61,13 @@ function FooterCredits() {
   );
 }
 
-const conferencePortal = "https://hpcgate.ksau-hs.edu.sa/Home/Index";
+const conferenceGate = "https://hpcgate.ksau-hs.edu.sa/Home/Index";
 const conferenceCommunity = "https://chat.whatsapp.com/HXQhP4QKWGjKSLYh4JxITh";
+
+function leafSocialIcon(href: string) {
+  if (/linkedin\.com\//i.test(href)) return "linkedin";
+  if (/(?:x|twitter)\.com\//i.test(href)) return "x";
+}
 
 export default function SiteFooter({
   homepage = false,
@@ -72,6 +78,9 @@ export default function SiteFooter({
 }) {
   const { t, i18n } = useTranslation();
   const isEnglish = i18n.resolvedLanguage === "en";
+  const footerCopy = i18n.getResourceBundle("en", "translation").publicCopy;
+  const localize = (source: string, english?: string) =>
+    isEnglish ? translatePublicCopy(english?.trim() || source, footerCopy) : source;
 
   const snapshot = usePublicShell();
   if (!snapshot) return null;
@@ -128,28 +137,28 @@ export default function SiteFooter({
   const socials = footer.socials
     .filter(item => item.visible)
     .sort((a, b) => a.order - b.order);
+  const linkedInIndex = socials.findIndex(item => leafSocialIcon(item.href) === "linkedin");
+  const xIndex = socials.findIndex(item => leafSocialIcon(item.href) === "x");
+  if (xIndex !== -1 && linkedInIndex > xIndex) {
+    [socials[xIndex], socials[linkedInIndex]] = [socials[linkedInIndex], socials[xIndex]];
+  }
 
   const partners = footer.partners
     .filter(item => item.visible)
     .sort((a, b) => a.order - b.order);
 
   const title = isEnglish
-    ? footer.titleEn?.trim() ||
-      (footer.title === defaultShell.footer.title
-        ? t("footer.title")
-        : footer.title)
+    ? localize(footer.title === defaultShell.footer.title ? t("footer.title") : footer.title, footer.titleEn)
     : footer.title;
 
   const description = isEnglish
-    ? footer.descriptionEn?.trim() ||
-      (footer.description === defaultShell.footer.description
-        ? t("footer.description")
-        : footer.description)
+    ? localize(footer.description === defaultShell.footer.description ? t("footer.description") : footer.description, footer.descriptionEn)
     : footer.description;
 
-  const copyright = isEnglish
-    ? footer.copyrightEn?.trim() || footer.copyright
-    : footer.copyright;
+  const copyright = localize(footer.copyright, footer.copyrightEn);
+  const socialLabels = { x: "X", linkedin: "LinkedIn", instagram: "Instagram", youtube: "YouTube", globe: "Website" };
+  const socialLabel = (social: (typeof socials)[number]) =>
+    localize(social.label, social.labelEn) || (isEnglish ? socialLabels[social.icon] : "");
 
   if (homepage) {
     const media = `${import.meta.env.BASE_URL}images/hpc-home/`;
@@ -169,7 +178,7 @@ export default function SiteFooter({
             </a>
             <h2>{t("homepage.communityHeading")}</h2>
             <div className="home-footer__actions">
-              <a className="home-footer__portal" href={conferencePortal} target="_blank" rel="noopener noreferrer">
+              <a className="home-footer__portal" href={conferenceGate} target="_blank" rel="noopener noreferrer">
                 {t("homepage.portal")}
                 <img src={`${media}desktop-footer-portal-icon.svg`} alt="" />
               </a>
@@ -183,7 +192,7 @@ export default function SiteFooter({
               <nav className="home-footer__links" aria-label={t("homepage.footerLinks")}>
                 {links.map(item => (
                   <a key={`${item.order}-${item.label}`} href={item.href}>
-                    {isEnglish ? item.labelEn?.trim() || item.label : item.label}
+                    {localize(item.label, item.labelEn)}
                   </a>
                 ))}
               </nav>
@@ -192,21 +201,20 @@ export default function SiteFooter({
               <div className="shell-footer-partners">
                 {partners.map(item => (
                   <a key={`${item.order}-${item.name}`} href={item.href || "#"}>
-                    <img src={item.imageUrl} alt={isEnglish ? item.nameEn?.trim() || item.name : item.name} />
+                    <img src={item.imageUrl} alt={localize(item.name, item.nameEn)} />
                   </a>
                 ))}
               </div>
             )}
           </div>
           {socials.length > 0 && (
-            <nav className="home-footer__socials" aria-label={t("homepage.follow")}>
+            <nav className="home-footer__socials" dir="ltr" aria-label={t("homepage.follow")}>
               {socials.map(item => {
-                const label = isEnglish ? item.labelEn?.trim() || item.label : item.label;
-                const icon = /linkedin\.com\//i.test(item.href) ? "linkedin"
-                  : /(?:x|twitter)\.com\//i.test(item.href) ? "x" : null;
+                const label = socialLabel(item);
+                const icon = leafSocialIcon(item.href);
 
                 return (
-                  <a key={`${item.order}-${item.label}`} href={item.href} aria-label={label} data-social-icon={icon ?? undefined} target="_blank" rel="noopener noreferrer">
+                  <a key={`${item.order}-${item.label}`} href={item.href} aria-label={label} data-social-icon={icon} target="_blank" rel="noopener noreferrer">
                     {icon ? <img src={`${media}desktop-footer-social-${icon}.svg`} alt="" /> : item.icon}
                   </a>
                 );
@@ -227,11 +235,11 @@ export default function SiteFooter({
 
     <a
       className="hpc-footer-heading hpc-footer-side-link--right"
-      href={conferencePortal}
+      href={conferenceGate}
       target="_blank"
       rel="noopener noreferrer"
     >
-      {isEnglish ? "Conference Portal" : "بوابة المؤتمر"}
+      {t("homepage.portal")}
     </a>
 
     <div className="hpc-footer-follow">
@@ -240,16 +248,12 @@ export default function SiteFooter({
         {isEnglish ? "Follow Us" : "تابعنا"}
       </span>
 
-      <div className="hpc-footer-social-icons">
+      <div className="hpc-footer-social-icons" dir="ltr">
         {socials.map(item => (
           <a
             key={`${item.order}-${item.label}`}
             href={item.href}
-            aria-label={
-              isEnglish
-                ? item.labelEn?.trim() || item.label
-                : item.label
-            }
+            aria-label={socialLabel(item)}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -300,9 +304,7 @@ export default function SiteFooter({
               <nav aria-label={isEnglish ? "Footer links" : "روابط الفوتر"}>
                 {links.map(item => (
                   <a key={`${item.order}-${item.label}`} href={item.href}>
-                    {isEnglish
-                      ? item.labelEn?.trim() || item.label
-                      : item.label}
+                    {localize(item.label, item.labelEn)}
                   </a>
                 ))}
               </nav>
@@ -316,9 +318,7 @@ export default function SiteFooter({
                   <a key={`${item.order}-${item.name}`} href={item.href || "#"}>
                     <img
                       src={item.imageUrl}
-                      alt={
-                        isEnglish ? item.nameEn?.trim() || item.name : item.name
-                      }
+                      alt={localize(item.name, item.nameEn)}
                     />
                   </a>
                 ))}

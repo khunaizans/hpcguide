@@ -8,6 +8,7 @@ import {
   finishAnimation,
   replaceHistoryState,
   scrollInstantly,
+  scrollToSection,
   subscribeMediaQuery,
   verticalTranslation,
 } from "@/lib/browserCompat";
@@ -498,6 +499,9 @@ const venuePhotos: Record<string, string> = {
 function Resources({ content }: { content: HomeContent }) {
   const { t, i18n } = useTranslation();
   const isEnglish = i18n.resolvedLanguage === "en";
+  const cards = content === fallbackHomeContent
+    ? content.resources.cards.filter(card => card.slug !== "nearby-facilities" && card.slug !== "parking")
+    : content.resources.cards;
   const [tappedCard, setTappedCard] = useState<string | null>(null);
   const [, navigate] = useLocation();
   const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -517,7 +521,7 @@ function Resources({ content }: { content: HomeContent }) {
           />
         </Reveal>
         <div className="home-venue__grid">
-          {content.resources.cards.map((location, index) => {
+          {cards.map((location, index) => {
             const isTower = location.slug === "administrative-tower";
             const isPhotoTap = location.slug === "postgraduate-studies" || location.slug === "clinical-simulation-center";
             const title = isEnglish ? t("venueGuide.venues." + location.slug + ".title", { defaultValue: location.title }) : location.title;
@@ -789,7 +793,7 @@ if (smoothArrival) {
   const sectionId = section.id;
 
   // Start at the homepage Hero without reloading the document.
-  scrollInstantly(0);
+  if (window.scrollY !== 0) scrollInstantly(0);
 
   // Allow Home to paint before starting the smooth scroll.
   returnFrame1 = requestAnimationFrame(() => {
@@ -806,10 +810,7 @@ if (smoothArrival) {
         destination.getBoundingClientRect().top -
         headerHeight;
 
-      window.scrollTo({
-        top: Math.max(0, destinationTop),
-        behavior: "smooth",
-      });
+      scrollToSection(Math.max(0, destinationTop));
     });
   });
 
@@ -954,6 +955,7 @@ cancelAnimationFrame(returnFrame2);
     let stats: Element | null = null;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const targetBounds = new Map<HTMLElement, ReturnType<typeof getRevealBounds>>();
+    const revealChanges = new Map<HTMLElement, string>();
     const watchedLayout = new Set<Element>();
     let layoutDirty = true;
     let headerBottom = 0;
@@ -1061,8 +1063,7 @@ const animation = animateElement(element,
       // Preserve the statistics observer's 5% bottom margin, which was relative to root width.
       const statsBottom = viewportBottom - statsBottomInset;
       const goalsProgress = goalsBounds ? (viewportBottom - goalsBounds.top) / (viewportHeight + goalsBounds.height) : 0;
-      const elements = Array.from(targets);
-      const next = elements.map(element => {
+      const getRevealState = (element: HTMLElement) => {
         if (reducedMotion.matches) return "instant";
         const trigger = element.dataset.revealProgress;
         const bounds = targetBounds.get(element);
@@ -1097,13 +1098,23 @@ const animation = animateElement(element,
 
         return visible ? "revealed" : "pending";
 
+      };
+      const shouldAnimate = (element: HTMLElement) =>
+        element === intro || (element === stats && entrance?.contains(element));
+      // Finish all geometry reads before starting or updating transitions.
+      revealChanges.clear();
+      targets.forEach(element => {
+        const state = getRevealState(element);
+        if (element.dataset.reveal !== state || headerAnimations.has(element) || shouldAnimate(element)) {
+          revealChanges.set(element, state);
+        }
       });
-      elements.forEach((element, index) => {
-        const animate = next[index] === "revealed" && (element === intro || (element === stats && entrance?.contains(element)));
+      revealChanges.forEach((state, element) => {
+        const animate = state === "revealed" && shouldAnimate(element);
         const active = headerAnimations.get(element);
-        if (active && next[index] !== "revealed") stopHeaderAnimation(element, active);
+        if (active && state !== "revealed") stopHeaderAnimation(element, active);
         if (animate) element.dataset.headerEntrance = "";
-        if (element.dataset.reveal !== next[index]) element.dataset.reveal = next[index];
+        if (element.dataset.reveal !== state) element.dataset.reveal = state;
         if (animate) playHeaderAnimation(element);
       });
       if (intro && entrance?.id === "hero") {

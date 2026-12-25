@@ -8,7 +8,7 @@ export type ShellLink = {
   visible: boolean;
   order: number;
 };
-export type ShellButton = { label: string; href: string; visible: boolean; order: number };
+export type ShellButton = { label: string; labelEn?: string; href: string; visible: boolean; order: number };
 export type ShellHeader = { logoUrl: string; logoSize: "small" | "medium" | "large"; logoHref: string; links: ShellLink[]; buttons: ShellButton[]; background: "glass" | "white" | "transparent"; textColor: "ink" | "muted"; height: "compact" | "standard" };
 
 export type ShellFooter = {

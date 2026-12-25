@@ -11,7 +11,9 @@ const MEDIA = {
   planTwo: `${import.meta.env.BASE_URL}images/tower-plan-2.webp`,
 };
 
-function PlanImage({ src, label, heading }: { src: string; label: string; heading: string }) {
+const showFloorPlans = false;
+
+function PlanImage({ src, label, heading, imageAlt = label }: { src: string; label: string; heading: string; imageAlt?: string }) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -42,7 +44,7 @@ function PlanImage({ src, label, heading }: { src: string; label: string; headin
               }
             }}
           >
-            <img className="tower-plan__image" src={src} alt={label} width="614" height="768" loading="lazy" onError={() => setFailed(true)} />
+            <img className="tower-plan__image" src={src} alt={imageAlt} width="614" height="768" loading="lazy" onError={() => setFailed(true)} />
             <span className="tower-plan__caption">
               <bdi>{heading}</bdi>
               <Maximize size={19} aria-hidden="true" />
@@ -86,7 +88,7 @@ function PlanImage({ src, label, heading }: { src: string; label: string; headin
             </div>
           </div>
           <div className="tower-plan-lightbox__viewport">
-            <img src={src} alt={label} style={{ width: `${zoom * 100}%` }} />
+            <img src={src} alt={imageAlt} style={{ width: `${zoom * 100}%` }} />
           </div>
         </dialog>
       )}
@@ -95,7 +97,8 @@ function PlanImage({ src, label, heading }: { src: string; label: string; headin
 }
 
 export default function AdministrativeTowerPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isEnglish = i18n.resolvedLanguage === "en";
   const title = t("venueGuide.venues.administrative-tower.title");
 
   return (
@@ -114,19 +117,21 @@ export default function AdministrativeTowerPage() {
         sectionLabel={t("venueGuide.venues.administrative-tower.mapSection")}
         frameTitle={t("venueGuide.venues.administrative-tower.mapTitle")}
       />
-      <section className="venue-guide-section" aria-labelledby="tower-plans-title">
-        <h2 id="tower-plans-title" className="venue-guide-section__heading" data-venue-reveal>
-          <bdi>{t("venueGuide.floorPlans.heading")}</bdi>
-        </h2>
-        <div className="tower-plans">
-          <figure data-venue-reveal>
-            <PlanImage src={MEDIA.planOne} label={t("venueGuide.floorPlans.ground")} heading={t("venueGuide.floorPlans.groundHeading")} />
-          </figure>
-          <figure data-venue-reveal>
-            <PlanImage src={MEDIA.planTwo} label={t("venueGuide.floorPlans.first")} heading={t("venueGuide.floorPlans.firstHeading")} />
-          </figure>
-        </div>
-      </section>
+      {showFloorPlans && (
+        <section className="venue-guide-section" aria-labelledby="tower-plans-title">
+          <h2 id="tower-plans-title" className="venue-guide-section__heading" data-venue-reveal>
+            <bdi>{t("venueGuide.floorPlans.heading")}</bdi>
+          </h2>
+          <div className="tower-plans">
+            <figure data-venue-reveal>
+              <PlanImage src={MEDIA.planOne} label={t("venueGuide.floorPlans.ground")} heading={t("venueGuide.floorPlans.groundHeading")} imageAlt={isEnglish ? t("venueGuide.floorPlans.groundImageAlt") : undefined} />
+            </figure>
+            <figure data-venue-reveal>
+              <PlanImage src={MEDIA.planTwo} label={t("venueGuide.floorPlans.first")} heading={t("venueGuide.floorPlans.firstHeading")} imageAlt={isEnglish ? t("venueGuide.floorPlans.firstImageAlt") : undefined} />
+            </figure>
+          </div>
+        </section>
+      )}
     </VenueDetail>
   );
 }

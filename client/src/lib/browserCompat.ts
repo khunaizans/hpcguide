@@ -78,6 +78,19 @@ export function scrollInstantly(top: number) {
   }
 }
 
+export function scrollToSection(top: number) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    scrollInstantly(top);
+    return;
+  }
+
+  try {
+    window.scrollTo({ top, behavior: "smooth" });
+  } catch {
+    scrollInstantly(top);
+  }
+}
+
 export function replaceHistoryState(state: unknown, url?: string) {
   try {
     history.replaceState(state, "", url);

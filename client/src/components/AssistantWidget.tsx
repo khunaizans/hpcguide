@@ -1,3 +1,4 @@
+import { translatePublicCopy } from "@/lib/publicCopy";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -24,7 +25,7 @@ const resources = i18n.getResourceBundle("en", "translation");
 const contactArabic = i18n.getResourceBundle("ar", "translation").chatbotContact.response;
 const translatedCopy = { ...resources.chatbot.copy, ...resources.chatbotUI, [contactArabic]: resources.chatbotContact.response } as Record<string, string>;
 const normalizeCopy = (text: string) => text.normalize("NFKC").replace(/[\u0640\u064b-\u065f\u0670]/g, "").trim().replace(/\s+/g, " ");
-const localize = (text = "") => isEnglish ? Object.entries(translatedCopy).find(([original]) => normalizeCopy(original) === normalizeCopy(text))?.[1] ?? text : text;
+const localize = (text = "") => isEnglish ? translatePublicCopy(text, translatedCopy) : text;
 const [content, setContent] = useState<AssistantContent>(fallbackAssistant);
 const [contentLoading, setContentLoading] = useState(true);
 const [open, setOpen] = useState(false);

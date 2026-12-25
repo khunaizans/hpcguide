@@ -1,9 +1,11 @@
+import { translatePublicCopy, translatePublicDate } from "@/lib/publicCopy";
+import { useTimelineReveal } from "@/hooks/useTimelineReveal";
 import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
 import { createIntersectionObserver } from "@/lib/browserCompat";
 import PathwayName from "@/components/PathwayName";
 import TrackRegistrationAction from "@/components/TrackRegistrationAction";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 import {
   loadPublishedRoute,
@@ -25,66 +27,7 @@ type PosterTimelineEvent = {
 };
 
 function PosterTimeline({ events }: { events: PosterTimelineEvent[] }) {
-  const [visibleCount, setVisibleCount] = useState(0);
-  const eventRefs = useRef<Array<HTMLLIElement | null>>([]);
-
-
-useEffect(() => {
-
-const updateTimeline = () => {
-  const viewportHeight = window.innerHeight;
-  const isMobile = window.innerWidth <= 760;
-
-
-if (isMobile) {
-  const hasScrolled = window.scrollY > 40;
-
-  const count = hasScrolled
-    ? eventRefs.current
-        .slice(0, events.length)
-        .filter(
-          (element) =>
-            element &&
-            element.getBoundingClientRect().top <
-              viewportHeight * 0.78
-        ).length
-    : 0;
-
-  setVisibleCount(count);
-  return;
-}
-
-
-  // Keep the existing desktop animation
-  const firstEvent = eventRefs.current[0];
-  if (!firstEvent) return;
-
-  const top = firstEvent.getBoundingClientRect().top;
-
-  const start = viewportHeight * 0.95;
-  const end = viewportHeight * 0.70;
-
-  const progress = Math.max(
-    0,
-    Math.min(1, (start - top) / (start - end))
-  );
-
-  setVisibleCount(Math.ceil(progress * events.length));
-};
-
-  window.addEventListener("scroll", updateTimeline, {
-    passive: true,
-  });
-  window.addEventListener("resize", updateTimeline);
-
-  updateTimeline();
-
-  return () => {
-    window.removeEventListener("scroll", updateTimeline);
-    window.removeEventListener("resize", updateTimeline);
-  };
-}, [events.length]);
-
+  const { visibleCount, eventRefs } = useTimelineReveal(events.length, 0.78, 0.70, 40);
 
   return (
     <ol
@@ -129,8 +72,7 @@ export default function ClinicalSkillsDetail() {
   const isEnglish = i18n.resolvedLanguage === "en";
   const resources = i18n.getResourceBundle("en", "translation");
   const copy = { ...resources.posterOral, ...resources.clinicalSkills.copy, ...resources.clinicalSkillsRegistration } as Record<string, string>;
-  const normalize = (text: string) => text.normalize("NFKC").replace(/[\u0640\u064b-\u065f\u0670]/g, "").trim().replace(/\s+/g, " ");
-  const localize = (text: string) => isEnglish ? Object.entries(copy).find(([key]) => normalize(key) === normalize(text))?.[1] ?? text : text;
+  const localize = (text: string) => isEnglish ? translatePublicCopy(text, copy) : text;
   const [route, setRoute] = useState<RouteRecord | null>(null);
 
 const [isLoading, setIsLoading] = useState(true);
@@ -298,7 +240,7 @@ if (isLoading) {
   <div className="clinical-skills-timeline-main">
 
     {timelineEvents.length > 0 ? (
-      <PosterTimeline events={timelineEvents.map(event => ({ ...event, date: localize(event.date), title: localize(event.title) }))} />
+      <PosterTimeline events={timelineEvents.map(event => ({ ...event, date: isEnglish ? translatePublicDate(event.date) : event.date, title: localize(event.title) }))} />
     ) : (
       <p>{localize("سيتم عرض المواعيد بعد نشرها من لوحة Admin.")}</p>
     )}

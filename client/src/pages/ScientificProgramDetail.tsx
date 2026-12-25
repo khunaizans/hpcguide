@@ -1,3 +1,4 @@
+import { normalizePublicCopy, translatePublicCopy } from "@/lib/publicCopy";
 import { useTranslation } from "react-i18next";
 import TrackDetailLayout, { TrackRegistration } from "./TrackDetailLayout";
 import "./ScientificProgramDetail.css";
@@ -18,8 +19,7 @@ export default function ScientificProgramDetail() {
   const { t, i18n } = useTranslation();
   const isEnglish = i18n.resolvedLanguage === "en";
   const copy = t("scientificProgram.copy", { lng: "en", returnObjects: true }) as Record<string, string>;
-  const normalizeCopy = (value: string) => value.normalize("NFKC").replace(/[\u0640\u064b-\u065f\u0670]/g, "").trim().replace(/\s+/g, " ").replace(/[.،]+$/, "");
-  const localize = (value: string) => isEnglish ? Object.entries(copy).find(([arabic]) => normalizeCopy(arabic) === normalizeCopy(value))?.[1] ?? value : value;
+  const localize = (value: string) => isEnglish ? translatePublicCopy(value, copy) : value;
   const [route, setRoute] = useState<RouteRecord | null | undefined>(undefined);
 
   useEffect(() => {
@@ -34,11 +34,11 @@ export default function ScientificProgramDetail() {
   }, []);
 const lectures = route?.contentItems
   ?.filter((item) => item.visible)
-  .find((item) => (isEnglish ? normalizeCopy(item.title) : item.title).includes("المحاضرات"));
+  .find((item) => (isEnglish ? normalizePublicCopy(item.title) : item.title).includes("المحاضرات"));
 
   const workshops = route?.contentItems
   ?.filter((item) => item.visible)
-  .find((item) => (isEnglish ? normalizeCopy(item.title) : item.title).includes("ورش العمل"));
+  .find((item) => (isEnglish ? normalizePublicCopy(item.title) : item.title).includes("ورش العمل"));
 
 const heroImage =
   route

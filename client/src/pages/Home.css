@@ -527,14 +527,18 @@ main.home-page > section#strategic-goals {
 .home-page .home-venue .section-heading h2 span { color: inherit; }
 
 .home-page .home-venue__grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+  --venue-card-gap: 20px;
+  --venue-card-width: calc((100% - 3 * var(--venue-card-gap)) / 4);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--venue-card-gap);
   margin-top: 50px;
 }
 
 .home-page .home-venue-card {
   display: flex;
+  flex: 0 0 var(--venue-card-width);
   min-width: 0;
   border-radius: 18px;
 }
@@ -633,7 +637,7 @@ main.home-page > section#strategic-goals {
 .home-footer__description { margin: 12px 0 0; }
 .home-footer__links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
 .home-footer__links a { color: inherit; text-decoration: underline; }
-.home-footer__socials { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.home-footer__socials { display: flex; flex-wrap: wrap; justify-self: end; gap: 12px; }
 
 .home-footer__socials a {
   display: grid;
@@ -668,11 +672,9 @@ main.home-page > section#strategic-goals {
   transform: none;
 }
 
-@media (min-width: 761px) {
-  .home-footer .footer-credits__text {
-    position: relative;
-    left: var(--footer-credits-shift, 0px);
-  }
+.home-footer .footer-credits__text {
+  position: relative;
+  left: var(--footer-credits-shift, 0px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -838,7 +840,11 @@ main.home-page > section#strategic-goals {
   .home-page .home-track-grid { grid-template-columns: minmax(0, 1fr); margin-top: 32px; gap: 16px; }
   .home-page .home-track-grid > .home-track-card:nth-child(n) { grid-column: 1; }
   .home-page .home-track-card .pathway-image-wrap { aspect-ratio: 16 / 9; }
-  .home-page .home-venue__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+  .home-page .home-venue__grid {
+    --venue-card-gap: 12px;
+    --venue-card-width: calc((100% - var(--venue-card-gap)) / 2);
+    margin-top: 28px;
+  }
   .home-page .home-venue-card { border-radius: 14px; }
 
   /* Crop the transparent corners built into the mobile photo exports. */
@@ -873,6 +879,7 @@ main.home-page > section#strategic-goals {
   .home-footer__links,
   .home-footer .shell-footer-partners,
   .home-footer__socials { justify-content: center; }
+  .home-footer__socials { justify-self: center; }
   .home-footer__socials a { width: 80px; height: 80px; }
   .home-footer__base { flex-direction: column-reverse; align-items: center; gap: 22px; padding-top: 14px; }
 }
