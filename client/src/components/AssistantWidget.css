@@ -15,12 +15,6 @@
 .assistant-widget[dir="ltr"] .assistant-popup :is(h2, b, small, .assistant-question-selected, .assistant-answer, .assistant-question-list button) {
   text-align: left !important;
 }
-.assistant-widget[dir="ltr"] .assistant-back > .lucide-arrow-right,
-.assistant-widget[dir="ltr"] .assistant-question-list button > .lucide-chevron-left,
-.assistant-widget[dir="ltr"] .assistant-answer-link > .lucide-chevron-left {
-  transform: scaleX(-1);
-}
-
 /* Match the English side without changing either icon's artwork or sizing. */
 .assistant-widget[dir="ltr"] .assistant-fab > svg,
 .assistant-widget[dir="ltr"] .assistant-popup .assistant-popup-brand > span svg {
@@ -41,7 +35,66 @@
   justify-content: flex-start !important;
   text-align: left !important;
 }
-.assistant-widget[dir="ltr"] .assistant-popup .assistant-question-list button > .lucide-chevron-left {
+.assistant-widget[dir="ltr"] .assistant-popup .assistant-question-list button > svg {
   order: 1;
   margin-inline-start: auto;
+}
+
+.assistant-conversation {
+  display: flow-root;
+}
+
+@media (max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
+  .assistant-widget .assistant-popup {
+    max-height: min(
+      calc(var(--assistant-viewport-height) - 120px - var(--assistant-inset-bottom) - env(safe-area-inset-top, 0px)),
+      calc(var(--assistant-viewport-height) - var(--assistant-edge) - 86px
+        - var(--assistant-gap) - var(--assistant-inset-bottom) - 8px
+        - var(--assistant-language-bottom, 0px))
+    ) !important;
+  }
+
+  .assistant-widget .assistant-popup .assistant-popup-body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden !important;
+  }
+
+  .assistant-widget .assistant-popup-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .assistant-widget .assistant-conversation-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .assistant-widget .assistant-popup .assistant-popup-body .assistant-popup-content > .assistant-action-buttons {
+    position: static !important;
+    flex: 0 0 auto;
+  }
+
+  .assistant-widget .assistant-action-buttons button {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .assistant-widget .assistant-question-list button > span,
+  .assistant-widget .assistant-action-buttons button > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .assistant-widget .assistant-question-list button > svg,
+  .assistant-widget .assistant-action-buttons button > svg {
+    flex: 0 0 auto;
+  }
 }
